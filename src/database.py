@@ -26,61 +26,87 @@ def add_new_metadata_columns():
                     -- Add use_case column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'use_case'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN use_case VARCHAR(255);
                     END IF;
 
                     -- Add timestamp column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'timestamp'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN timestamp TIMESTAMP;
                     END IF;
 
                     -- Add num_records column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'num_records'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN num_records INTEGER;
                     END IF;
 
                     -- Add num_features column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'num_features'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN num_features INTEGER;
                     END IF;
 
                     -- Add schema column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'data_schema'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN data_schema JSONB;
                     END IF;
 
                     -- Add dataset_metadata column
                     IF NOT EXISTS (
                         SELECT 1 FROM information_schema.columns
-                        WHERE table_name = 'nodedatasetinfo'
+                        WHERE table_name = 'data_catalogue'
                         AND column_name = 'dataset_metadata'
                     ) THEN
-                        ALTER TABLE nodedatasetinfo
+                        ALTER TABLE data_catalogue
                         ADD COLUMN dataset_metadata JSON;
+                    END IF;
+
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'data_catalogue'
+                        AND column_name = 'dataset_role'
+                    ) THEN
+                        ALTER TABLE data_catalogue ADD COLUMN dataset_role VARCHAR(32);
+                    END IF;
+
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'data_catalogue'
+                        AND column_name = 'dataset_meta'
+                    ) THEN
+                        ALTER TABLE data_catalogue ADD COLUMN dataset_meta JSON;
+                    END IF;
+
+                    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'synthetic_data_pools')
+                    AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'synthetic_data_pools' AND column_name = 'validated') THEN
+                        ALTER TABLE synthetic_data_pools ADD COLUMN validated BOOLEAN DEFAULT FALSE NOT NULL;
+                    END IF;
+
+                    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'synthetic_data_pools')
+                    AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'synthetic_data_pools' AND column_name = 'validation_metrics') THEN
+                        ALTER TABLE synthetic_data_pools ADD COLUMN validation_metrics JSON DEFAULT '{}'::json;
                     END IF;
                 END $$;
             """))
