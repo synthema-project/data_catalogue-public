@@ -100,11 +100,6 @@ def add_new_metadata_columns():
                     END IF;
 
                     IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'synthetic_data_pools')
-                    AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'synthetic_data_pools' AND column_name = 'validated') THEN
-                        ALTER TABLE synthetic_data_pools ADD COLUMN validated BOOLEAN DEFAULT FALSE NOT NULL;
-                    END IF;
-
-                    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'synthetic_data_pools')
                     AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'synthetic_data_pools' AND column_name = 'validation_metrics') THEN
                         ALTER TABLE synthetic_data_pools ADD COLUMN validation_metrics JSON DEFAULT '{}'::json;
                     END IF;

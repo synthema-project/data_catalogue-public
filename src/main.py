@@ -436,7 +436,6 @@ async def register_synthetic_pool(
             local_paths=pool_metadata.get("local_paths", {}),
             validation_reports=pool_metadata.get("validation_reports", {}),
             validation_metrics=pool_metadata.get("validation_metrics", {}),
-            validated=False,
             status="pending_approval"
         )
         session.add(pool)
@@ -449,7 +448,6 @@ async def register_synthetic_pool(
             "pool_id": pool.pool_id,
             "use_case": pool.use_case,
             "status": pool.status,
-            "validated": pool.validated,
             "created_at": pool.created_at.isoformat()
         }
     except Exception as e:
@@ -520,7 +518,6 @@ async def list_synthetic_pools(
                     "sdg_model_name": pool.sdg_model_name,
                     "node_name": pool.node_name,
                     "status": pool.status,
-                    "validated": pool.validated,
                     "n_samples": pool.n_samples,
                     "s3_uris": pool.s3_uris,
                     "validation_reports": pool.validation_reports,
@@ -556,7 +553,6 @@ async def approve_synthetic_pool(pool_id: str, approved_by: str = "system", sess
             raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot approve")
 
         pool.status = "approved"
-        pool.validated = True
         pool.approved_by = approved_by
         pool.approved_at = datetime.utcnow()
         pool.updated_at = datetime.utcnow()
@@ -569,7 +565,6 @@ async def approve_synthetic_pool(pool_id: str, approved_by: str = "system", sess
         return {
             "pool_id": pool.pool_id,
             "status": pool.status,
-            "validated": pool.validated,
             "approved_by": pool.approved_by,
             "approved_at": pool.approved_at.isoformat()
         }
@@ -597,7 +592,6 @@ async def reject_synthetic_pool(pool_id: str, rejected_by: str = "system", reaso
             raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot reject")
 
         pool.status = "rejected"
-        pool.validated = False
         pool.rejected_by = rejected_by
         pool.rejection_reason = reason
         pool.rejected_at = datetime.utcnow()

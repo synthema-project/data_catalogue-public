@@ -217,7 +217,6 @@ class SyntheticDataPool(SQLModel, table=True):
     sdg_model_name: str
     node_name: str
     status: str = Field(default="pending_approval")  # pending_approval, approved, rejected, published
-    validated: bool = False
     n_samples: int
 
     # Metadata (stored as JSON)
