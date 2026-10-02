@@ -4,7 +4,7 @@ import uuid as uuid_pkg
 from enum import Enum
 from datetime import datetime
 from typing import Optional, List
-from sqlalchemy import Column, String, JSON as JSONType
+from sqlalchemy import Column, String, JSON as JSONType, DateTime
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from typing import Dict, Any, Literal
 from pydantic import field_serializer
@@ -63,7 +63,8 @@ class DatasetMetadata(BaseModel):
     distribution: Optional[Distribution] = None
 
 
-class NodeDatasetInfo(SQLModel, table=True, __tablename__="data_catalogue"):
+class NodeDatasetInfo(SQLModel, table=True):
+    __tablename__ = "data_catalogue"
     #id: str = Field(default=None, primary_key=True)
     #id: Optional[int] = Field(default=None, primary_key=True)
     id: Optional[uuid_pkg.UUID] = Field(default_factory=uuid_pkg.uuid4,
@@ -78,7 +79,8 @@ class NodeDatasetInfo(SQLModel, table=True, __tablename__="data_catalogue"):
     dataset_meta: Optional[dict] = Field(default=None, sa_column=Column(JSONType))
     evaluation_configuration: Optional[dict] = Field(default=None, sa_column=Column(JSONType))
 
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=datetime.utcnow,
+                                sa_column=Column(DateTime(timezone=False), nullable=False))
     @field_serializer("timestamp")
     def serialize_ts(self, ts: datetime):
         return ts.isoformat()
@@ -262,6 +264,7 @@ class EvaluationDocuments(SQLModel, table=True):
     __tablename__ = "evaluation_documents"
     version: str = Field(primary_key=True)
     use_case: str = Field(index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=datetime.utcnow,
+                                 sa_column=Column(DateTime(timezone=False), nullable=False))
     documents: dict = Field(sa_column=Column(JSONType))
     s3_uris: dict = Field(sa_column=Column(JSONType))

@@ -21,7 +21,7 @@ from sqlmodel import select
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI()
+app = FastAPI(dependencies=[Depends(require_authentication)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,6 +43,10 @@ def on_startup():
     add_datasets_column_to_usecases()
     migrate_usecase_datasets_to_jsonb()
     migrate_schema_and_metadata_columns()
+    from database import engine
+    from configuration_store import bootstrap_configurations
+    versions = bootstrap_configurations(engine, _get_minio_client)
+    logger.info("Bundled evaluation configurations ready: %s", versions)
 
 #@app.post("/metadata", tags=["data-catalogue"])
 #async def save_dataset_info_to_database_endpoint(node_dataset: NodeDatasetInfo, session: Session = Depends(get_session)):
@@ -841,34 +845,10 @@ async def healthcheck():
 @app.post("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
 async def publish_evaluation_configuration(use_case: str, payload: Dict,
     session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    from models import EvaluationDocuments
-    from evaluation_config import validate_documents
-    import io, json, os
     if not current_user.has_role("Admin"):
         raise HTTPException(403, "Administrator role required to publish evaluation settings")
-    metadata, evaluation = payload.get("metadata", {}), payload.get("evaluation", {})
-    if payload.get("draft"):
-        raise HTTPException(422, "Review the clinical configuration candidate before publishing it")
-    version = validate_documents(use_case, metadata, evaluation)
-    existing = session.get(EvaluationDocuments, version)
-    if existing:
-        return existing.model_dump()
-    bucket = os.getenv("MINIO_CONFIGURATION_BUCKET", "evaluation-configurations")
-    client = _get_minio_client()
-    if not client.bucket_exists(bucket):
-        client.make_bucket(bucket)
-    uris = {}
-    for name, document in [("metadata.json", metadata), ("evaluation_config.json", evaluation)]:
-        key = f"{use_case}/{version}/{name}"
-        data = json.dumps(document).encode()
-        client.put_object(bucket, key, io.BytesIO(data), len(data), content_type="application/json")
-        uris[name] = f"s3://{bucket}/{key}"
-    record = EvaluationDocuments(version=version, use_case=use_case,
-        documents={"metadata": metadata, "evaluation": evaluation}, s3_uris=uris)
-    session.add(record)
-    session.commit()
-    session.refresh(record)
-    return record.model_dump()
+    from configuration_store import store_configuration
+    return store_configuration(use_case, payload, session, _get_minio_client)
 
 
 @app.get("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
