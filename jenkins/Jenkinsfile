@@ -6,6 +6,13 @@ pipeline {
     }
     parameters {
         string(name: 'K8S_NAMESPACE', defaultValue: 'synthema-dev', description: 'Existing target namespace for all service resources')
+        string(name: 'POSTGRES_DB', defaultValue: 'dataset_catalogue', description: 'Catalogue database name')
+        string(name: 'POSTGRES_USER', defaultValue: '', description: 'Catalogue database username (required for deployment)')
+        password(name: 'POSTGRES_PASSWORD', defaultValue: '', description: 'Catalogue database password (required for deployment)')
+        password(name: 'MINIO_ACCESS_KEY', defaultValue: '', description: 'MinIO access key (required for deployment)')
+        password(name: 'MINIO_SECRET_KEY', defaultValue: '', description: 'MinIO secret key (required for deployment)')
+        password(name: 'KEYCLOAK_CLIENT_SECRET', defaultValue: '', description: 'Optional Keycloak client secret')
+        text(name: 'KEYCLOAK_PUBLIC_KEY', defaultValue: '', description: 'Optional public key override; leave empty to use Keycloak key discovery')
     }
     options { disableConcurrentBuilds() }
     environment {
@@ -104,9 +111,9 @@ pipeline {
             steps {
                 withKubeConfig([credentialsId: 'k8s-admin']) {
                     sh '''
+                    bash jenkins/apply-secret.sh
                     cp k8s/manifest.yaml k8s/manifest-staging-${DOCKER_TAG}.yml
                     sed -e "s|DOCKER_TAG|${DOCKER_TAG}|g" k8s/manifest-staging-${DOCKER_TAG}.yml | kubectl apply -f -
-                    kubectl apply -f k8s/secret.yml 
                     kubectl apply -f k8s/configmap.yml
                     '''
                }
