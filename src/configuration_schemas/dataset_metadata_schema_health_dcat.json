@@ -1,0 +1,411 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SYNTHEMA dataset meta schema (simplified HealthDCAT-AP compliant runtime)",
+  "type": "object",
+  "required": [
+    "title",
+    "description",
+    "use_case",
+    "version",
+    "schema_version",
+    "theme",
+    "health_category",
+    "variables"
+  ],
+  "properties": {
+    "@context": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "description": "Optional JSON-LD context URI or object"
+    },
+    "title": {
+      "type": "string",
+      "description": "A name given to the dataset. (DCAT)"
+    },
+    "acronym": {
+      "type": "string",
+      "description": "Alternative title of the dataset such as an acronym. (DCAT)"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of keywords or tags describing the dataset. (DCAT)"
+    },
+    "description": {
+      "type": "string",
+      "description": "A free-text account of the dataset. (DCAT)"
+    },
+    "use_case": {
+      "type": "string",
+      "enum": [
+        "AML",
+        "SCD",
+        "AML (public)"
+      ]
+    },
+    "provenance": {
+      "type": "string",
+      "description": "A statement about the lineage of a dataset. (DCAT)"
+    },
+    "purpose": {
+      "type": "string",
+      "description": "A free text statement of the purpose of the processing of data or personal data. (DCAT)"
+    },
+    "release_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date of formal issuance (e.g.: publication) of the dataset. (DCAT)"
+    },
+    "modification_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date of formal issuance (e.g.: publication) of the dataset. (DCAT)"
+    },
+    "population_coverage": {
+      "type": "string",
+      "description": "A definition of the population within the dataset. (DCAT)"
+    },
+    "geographical_coverage": {
+      "type": "string",
+      "description": " A geographic region that is covered by the dataset. (DCAT)"
+    },
+    "language": {
+      "type": "string",
+      "description": "A language of the dataset. (DCAT)"
+    },
+    "publisher": {
+      "type": "object",
+      "description": "An entity (organisation) responsible for making the dataset available. (DCAT)",
+      "required": [
+        "name",
+        "mail",
+        "publisher_type",
+        "publisher_note"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "mail": {
+          "type": "string",
+          "format": "email"
+        },
+        "publisher_type": {
+          "type": "string",
+          "enum": [
+            "National Statistics Institue",
+            "Registry",
+            "National Public Health Institute",
+            "Biobank",
+            "Research Instituion",
+            "Hospital or Healthcare System",
+            "Government Health Department",
+            "Non-Gobernmental Organizations",
+            "Pharmaceutical and Biomedical Company",
+            "International Health Organization",
+            "Health Insurance Company"
+          ]
+        },
+        "publisher_note": {
+          "type": "string"
+        }
+      }
+    },
+    "creators": {
+      "type": "array",
+      "description": "An entity responsible for producing the dataset. (DCAT)",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "mail": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "contact_points": {
+      "type": "array",
+      "description": "Contact information that can be used for sending comments about the dataset. (DCAT)",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "mail": {
+            "type": "string",
+            "format": "email"
+          },
+          "organisation_name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "string",
+      "description": "The version indicator (name or identifier) of a resource. (DCAT)"
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version of the meta file, used for validation and backward compatibility handling."
+    },
+    "theme": {
+      "type": "array",
+      "description": "A category of the Dataset. (HealthDCAT)",
+      "const": [
+        "Health"
+      ]
+    },
+    "applicable_legislation": {
+      "type": "array",
+      "description": "The legislation that mandates the creation or management of the dataset. (DCAT)",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "EU Health Data Space Act",
+              "High Value Dataset Act",
+              "Data Governance Act"
+            ]
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "health_category": {
+      "type": "array",
+      "description": "The health category to which this dataset belongs as described in the Commission Regulation on the European Health Data Space laying down a list of categories of electronic data for secondary use, Art.51.",
+      "const": [
+        "Electronic Health Records (EHR)",
+        "Human genetic, epigenomic and genomic data",
+        "Data from medical registries and mortality registries"
+      ]
+    },
+    "typical_age": {
+      "type": "object",
+      "description": "The typical minimum and maximum age range (year) of the population represented in the dataset.",
+      "required": [
+        "minimum_age",
+        "maximum_age"
+      ],
+      "properties": {
+        "minimum_age": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_age": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "number_of_records": {
+      "type": "integer",
+      "description": "Size of the dataset in terms of the number of records. (HealthDCAT-AP)"
+    },
+    "number_of_individuals": {
+      "type": "integer",
+      "description": "Number of records for unique individuals. (HealthDCAT-AP)"
+    },
+    "distributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "A name given to the distribution. (DCAT)"
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text account of the distribution. (DCAT)"
+          },
+          "accessURL": {
+            "type": "string",
+            "description": "An URL that gives access to the distribution of the dataset (DCAT)"
+          },
+          "byte_size": {
+            "type": "number",
+            "description": "The size of the distribution in bytes. (DCAT)"
+          },
+          "format": {
+            "type": "string",
+            "description": "The file format of the distribution (e.g., CSV, JSON, Parquet). (DCAT)"
+          },
+          "release_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of formal issuance (e.g.: publication) of the dataset. (DCAT)"
+          },
+          "modification_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of formal issuance (e.g.: publication) of the dataset. (DCAT)"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "datatype",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The column's name as written in the table (HealthDCAT-AP)"
+          },
+          "title_label": {
+            "type": "string",
+            "description": "A human-readable title of the variable (HealthDCAT-AP)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the variable (HealthDCAT-AP)"
+          },
+          "datatype": {
+            "type": "string",
+            "enum": [
+              "String",
+              "Integer",
+              "Decimal",
+              "Boolean",
+              "Number",
+              "Float",
+              "Date",
+              "DateTime",
+              "Categorical",
+              "Binary",
+              "Text"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "mean": {
+            "type": "number"
+          },
+          "median": {
+            "type": "number"
+          },
+          "std": {
+            "type": "number"
+          },
+          "missing_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "imputation": {
+            "type": "string",
+            "enum": [
+              "median",
+              "mean",
+              "mode",
+              "none"
+            ]
+          },
+          "omop_concept_id": {
+            "type": "string"
+          },
+          "radeep_term": {
+            "type": "string"
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "datatype": {
+                  "enum": [
+                    "Binary",
+                    "Categorical"
+                  ]
+                }
+              },
+              "required": [
+                "datatype"
+              ]
+            },
+            "then": {
+              "required": [
+                "categories",
+                "mapping"
+              ]
+            }
+          }
+        ],
+        "additionalProperties": true
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

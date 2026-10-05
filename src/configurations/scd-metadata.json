@@ -1,0 +1,883 @@
+{
+  "title": "Sickle Cell Disease (SCD) dataset for SYNTHEMA project",
+  "description": "The dataset contains clinical, metabolic, and genomic variables about patients diagnosed with SCD.",
+  "version": "1.0.0",
+  "schema_version": "scd_synthema_v1",
+  "use_case": "SCD",
+  "theme": [
+    "Health"
+  ],
+  "health_category": [
+    "Electronic Health Records (EHR)",
+    "Human genetic, epigenomic and genomic data",
+    "Data from medical registries and mortality registries"
+  ],
+  "population_coverage": "Paediatric and adult patients with confirmed Sickle Cell Disease (SCD). 1,445 patients recruited across 17 clinical sites in 4 countries; 1,274 met eligibility criteria and consented, forming the standardised SCD clinical dataset; 833 of those had complete clinical, genomic, and metabolomic data and form the final multimodal dataset used for synthetic generation.",
+  "geographical_coverage": "Spain, Italy, France, Netherlands",
+  "number_of_records": 833,
+  "number_of_individuals": 833,
+  "notes": "Recruitment funnel per D4.2 Synthetic Validation Report: 1,445 patients recruited (ES/VHIR: 334, IT/UNIPD: 130, FR/APHP: 494, NL/UMCU: 487) -> 1,274 enrolled and consented (France HM: 299, France HN: 184, Spain: 297, Italy: 116, Netherlands: 378) -> 833 in the final multimodal dataset with complete clinical+genomic+metabolomic data (France HM: 245, France HN: 91, Spain: 204, Italy: 108, Netherlands: 185). number_of_records/number_of_individuals above reflect the final 833-patient multimodal dataset.",
+  "variables": [
+    {
+      "name": "gender",
+      "datatype": "Binary",
+      "description": "Sex assigned to the patient at birth",
+      "categories": [
+        "1",
+        "2"
+      ],
+      "mapping": {
+        "1": "Male",
+        "2": "Female"
+      }
+    },
+    {
+      "name": "date_of_birth_yr",
+      "datatype": "Integer",
+      "description": "Year of birth",
+      "unit": "year",
+      "min": 1900,
+      "max": 2023
+    },
+    {
+      "name": "sub_orpha_id_scd",
+      "datatype": "Categorical",
+      "description": "SCD sub-diagnosis identifier",
+      "categories": [
+        "1",
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
+      "mapping": {
+        "1": "Sickle cell anemia (ORPHA:232)",
+        "3": "Sickle cell-beta-thalassemia disease syndrome (ORPHA:251359)",
+        "4": "Sickle cell-hemoglobin C disease syndrome (ORPHA:251365)",
+        "5": "Sickle cell-hemoglobin D disease syndrome (ORPHA:251370)",
+        "7": "Hereditary persistence of fetal hemoglobin-sickle cell disease syndrome (ORPHA:251380)"
+      }
+    },
+    {
+      "name": "HBB_Label",
+      "datatype": "Categorical",
+      "description": "Genotype label derived from HBB allele 1 and allele 2",
+      "categories": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
+      "mapping": {
+        "1": "HbSS",
+        "2": "HbSC",
+        "3": "HbSbeta0",
+        "4": "HbSbeta+",
+        "5": "HbSD",
+        "7": "HbS HPFH"
+      }
+    },
+    {
+      "name": "Country_hcp",
+      "datatype": "Categorical",
+      "description": "Country and healthcare provider of the treating centre",
+      "categories": [
+        "FRANCE (HM)",
+        "FRANCE (HN)",
+        "ITALY",
+        "NETHERLANDS",
+        "SPAIN"
+      ],
+      "mapping": {
+        "1": "FRANCE (HM)",
+        "2": "FRANCE (HN)",
+        "3": "ITALY",
+        "4": "NETHERLANDS",
+        "5": "SPAIN"
+      }
+    },
+    {
+      "name": "weight",
+      "datatype": "Decimal",
+      "description": "Body weight",
+      "unit": "kg",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "length",
+      "datatype": "Decimal",
+      "description": "Body length/height (paediatric patients)",
+      "unit": "cm",
+      "min": 30,
+      "max": 220
+    },
+    {
+      "name": "systolic_blood_pressure",
+      "datatype": "Decimal",
+      "description": "Systolic blood pressure",
+      "unit": "mmHg",
+      "min": 50,
+      "max": 250
+    },
+    {
+      "name": "diastolic_blood_pressue",
+      "datatype": "Decimal",
+      "description": "Diastolic blood pressure",
+      "unit": "mmHg",
+      "min": 30,
+      "max": 200
+    },
+    {
+      "name": "heart_rate",
+      "datatype": "Decimal",
+      "description": "Heart rate",
+      "unit": "min",
+      "min": 30,
+      "max": 200
+    },
+    {
+      "name": "oxygen_saturation_rate",
+      "datatype": "Decimal",
+      "description": "Oxygen saturation",
+      "unit": "%",
+      "min": 70,
+      "max": 100
+    },
+    {
+      "name": "test_result_1",
+      "datatype": "Decimal",
+      "description": "Red Blood Cell (RBC) count test",
+      "unit": "10^6/mm3 or 10^12/L",
+      "min": 1.4,
+      "max": 10
+    },
+    {
+      "name": "test_result_4",
+      "datatype": "Decimal",
+      "description": "Hematocrit (CHT) test",
+      "unit": "%",
+      "min": 10,
+      "max": 90
+    },
+    {
+      "name": "test_result_8",
+      "datatype": "Decimal",
+      "description": "Reticulocytes Count (Absolute) test",
+      "unit": "10^12/L",
+      "min": 0.01,
+      "max": 1
+    },
+    {
+      "name": "test_result_9",
+      "datatype": "Decimal",
+      "description": "Reticulocytes Count test, per 100 RBC",
+      "unit": "%",
+      "min": 0,
+      "max": 22
+    },
+    {
+      "name": "test_result_10",
+      "datatype": "Decimal",
+      "description": "White Blood Cell (WBC) number test",
+      "unit": "10^3/mm3 or 10^9/L",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "test_result_11",
+      "datatype": "Decimal",
+      "description": "Platelet Number test",
+      "unit": "10^3/mm3 or 10^9/L",
+      "min": 10,
+      "max": 1200
+    },
+    {
+      "name": "test_result_19",
+      "datatype": "Decimal",
+      "description": "Ferritin Serum test",
+      "unit": "ng/mL or g/L",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "test_result_23",
+      "datatype": "Decimal",
+      "description": "Alanine Transaminase (ALT) test",
+      "unit": "U/L",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "test_result_24",
+      "datatype": "Decimal",
+      "description": "Lactate Dehydrogenase (LDH) test",
+      "unit": "U/L",
+      "min": 10,
+      "max": 4000
+    },
+    {
+      "name": "test_result_25",
+      "datatype": "Decimal",
+      "description": "Total Bilirubin test",
+      "unit": "mg/dL",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "test_result_27",
+      "datatype": "Decimal",
+      "description": "Unconjugated Bilirubin test",
+      "unit": "mg/dL",
+      "min": 0.01,
+      "max": 20
+    },
+    {
+      "name": "test_result_29",
+      "datatype": "Decimal",
+      "description": "Creatinine test",
+      "unit": "mg/dL",
+      "min": 0,
+      "max": 11
+    },
+    {
+      "name": "test_result_75",
+      "datatype": "Decimal",
+      "description": "25-(OH) D test",
+      "unit": "ng/mL",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "test_result_81",
+      "datatype": "Decimal",
+      "description": "Aspartate aminotransferase (AST) serum test",
+      "unit": "UI/L",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "test_result_83",
+      "datatype": "Decimal",
+      "description": "Gamma glutamyl transferase (GGT) test",
+      "unit": "UI/L",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "test_result_84",
+      "datatype": "Decimal",
+      "description": "C-Reactive protein (CRP) test",
+      "unit": "mg/dL",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "test_result_88",
+      "datatype": "Decimal",
+      "description": "Creatinuria (urine) test",
+      "unit": "mg/dL",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "test_result_91",
+      "datatype": "Decimal",
+      "description": "Albuminuria (urine) test",
+      "unit": "mg/dL",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "kidney_injury",
+      "datatype": "Binary",
+      "description": "Renal impairment grade (moderately/high/very high increased risk of CKD)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "splenomegaly",
+      "datatype": "Categorical",
+      "description": "Splenomegaly on physical examination",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "splenectomy",
+      "datatype": "Categorical",
+      "description": "Has the spleen been removed?",
+      "categories": [
+        "0",
+        "1",
+        "4",
+        "5",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "4": "Yes, totally",
+        "5": "Yes, partially",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "splenectomy_year",
+      "datatype": "Integer",
+      "description": "Year the spleen was removed",
+      "unit": "year",
+      "min": 1900,
+      "max": 2023
+    },
+    {
+      "name": "cholelithiasis",
+      "datatype": "Categorical",
+      "description": "Cholelithiasis presence",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "cholecystectomy",
+      "datatype": "Categorical",
+      "description": "Cholecystectomy performed",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "cholecystectomy_date",
+      "datatype": "Integer",
+      "description": "Year the cholecystectomy was performed",
+      "unit": "year",
+      "min": 1900,
+      "max": 2023
+    },
+    {
+      "name": "transfusion_status_present",
+      "datatype": "Categorical",
+      "description": "Regular or occasional transfusions required in the last 12 months",
+      "categories": [
+        "0",
+        "1",
+        "2",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes, regular",
+        "2": "Yes, occasional",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "regular_transfusion_type",
+      "datatype": "Categorical",
+      "description": "Type of regular transfusion received",
+      "categories": [
+        "1",
+        "2",
+        "3"
+      ],
+      "mapping": {
+        "1": "On top transfusion",
+        "2": "Red blood cell exchange (IHD-RBCE)",
+        "3": "Manual red blood cell exchange (RBCE) transfusion"
+      }
+    },
+    {
+      "name": "date_of_birth_first_reg_transf_date_days_diff",
+      "datatype": "Integer",
+      "description": "Days from date of birth to first regular transfusion date",
+      "unit": "days",
+      "min": 0,
+      "max": 36500
+    },
+    {
+      "name": "chelation_treat",
+      "datatype": "Categorical",
+      "description": "Patient on chelation treatment",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "hydroxiurea_treatment",
+      "datatype": "Binary",
+      "description": "Patient on hydroxyurea treatment (present time)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "hydroxiurea_past",
+      "datatype": "Categorical",
+      "description": "Patient ever been on hydroxyurea",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "cumulative_years",
+      "datatype": "Decimal",
+      "description": "Cumulative years of treatment with hydroxyurea",
+      "unit": "years",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "date_of_birth_hydroxiurea_date_days_diff",
+      "datatype": "Integer",
+      "description": "Days from date of birth to hydroxyurea start date",
+      "unit": "days",
+      "min": 0,
+      "max": 36500
+    },
+    {
+      "name": "hydroxiurea_dose",
+      "datatype": "Decimal",
+      "description": "Daily dosage of hydroxyurea",
+      "unit": "mgs",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "treatid___3",
+      "datatype": "Binary",
+      "description": "Cardiac treatment indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___4",
+      "datatype": "Binary",
+      "description": "Crizanlizumab indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___5",
+      "datatype": "Binary",
+      "description": "Erythropoietin indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___11",
+      "datatype": "Binary",
+      "description": "Phlebotomy indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___12",
+      "datatype": "Binary",
+      "description": "Renal treatment indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___18",
+      "datatype": "Binary",
+      "description": "Folic Acid indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___19",
+      "datatype": "Binary",
+      "description": "Vitamin D indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___20",
+      "datatype": "Binary",
+      "description": "L-Glutamine indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "treatid___21",
+      "datatype": "Binary",
+      "description": "Voxelotor indicator (from treatid checkbox)",
+      "categories": [
+        "0",
+        "1"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes"
+      }
+    },
+    {
+      "name": "on_ct",
+      "datatype": "Categorical",
+      "description": "Patient involved in a Clinical Trial protocol",
+      "categories": [
+        "0",
+        "1",
+        "999"
+      ],
+      "mapping": {
+        "0": "No",
+        "1": "Yes",
+        "999": "Unknown"
+      }
+    },
+    {
+      "name": "date_of_birth_timestamp_days_diff",
+      "datatype": "Integer",
+      "description": "Days from date of birth to reference (data-entry) date",
+      "unit": "days",
+      "min": 0,
+      "max": 36500
+    },
+    {
+      "name": "rs3759070.5291628.C.G",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs7130110.5296104.G.C",
+      "datatype": "Categorical",
+      "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs72872549.5290053.C.T",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs3759071.5291532.G.A",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs4910740.5287290.G.A",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs10500635.5386668.G.A",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs416586.5493557.A.G",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs10128653.5277461.A.C",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs11036474.5275178.T.C",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "rs2855122.5277236.C.T",
+      "datatype": "Categorical",
+      "description": "GWAS SNP genotype (rsID.position.ref.alt), encoded as genotype string",
+      "categories": [
+        "0/0",
+        "0/1",
+        "1/1"
+      ],
+      "mapping": {
+        "0": "0/0",
+        "1": "0/1",
+        "2": "1/1"
+      }
+    },
+    {
+      "name": "HMDB00124",
+      "datatype": "Decimal",
+      "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "unit": "z-score",
+      "title_label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "HMDB00134",
+      "datatype": "Decimal",
+      "description": "Fumaric acid - metabolite concentration (TCA cycle, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Fumaric acid"
+    },
+    {
+      "name": "HMDB00156",
+      "datatype": "Decimal",
+      "description": "L-Malic acid - metabolite concentration (TCA cycle, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "L-Malic acid"
+    },
+    {
+      "name": "HMDB00157",
+      "datatype": "Decimal",
+      "description": "Hypoxanthine - metabolite concentration (purine turnover and oxidative stress), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Hypoxanthine"
+    },
+    {
+      "name": "HMDB00190",
+      "datatype": "Decimal",
+      "description": "L-Lactic acid - metabolite concentration (glycolysis, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "L-Lactic acid"
+    },
+    {
+      "name": "HMDB00267",
+      "datatype": "Decimal",
+      "description": "Pyroglutamic acid - metabolite concentration (glutathione metabolism and oxidative stress), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Pyroglutamic acid"
+    },
+    {
+      "name": "HMDB00292",
+      "datatype": "Decimal",
+      "description": "Xanthine - metabolite concentration (purine turnover and oxidative stress), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Xanthine"
+    },
+    {
+      "name": "HMDB00538/HMDB012070",
+      "datatype": "Decimal",
+      "description": "Arginine/citrulline - metabolite concentration (nitric oxide, vascular function), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Arginine/citrulline"
+    },
+    {
+      "name": "HMDB00618",
+      "datatype": "Decimal",
+      "description": "D-Ribulose 5-phosphate - metabolite concentration (Pentose Phosphate Pathway, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "D-Ribulose 5-phosphate"
+    },
+    {
+      "name": "HMDB00856",
+      "datatype": "Decimal",
+      "description": "N-a-Acetylcitrulline - metabolite concentration (nitric oxide, vascular function), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "N-a-Acetylcitrulline"
+    },
+    {
+      "name": "HMDB01112",
+      "datatype": "Decimal",
+      "description": "D-Glyceraldehyde 3-phosphate - metabolite concentration (glycolysis, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "D-Glyceraldehyde 3-phosphate"
+    },
+    {
+      "name": "HMDB15140_2new",
+      "datatype": "Decimal",
+      "description": "Hydroxyurea adduct K+ (corrected) - metabolite concentration (Hydroxyurea treatment marker), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Hydroxyurea adduct K+ (corrected)"
+    },
+    {
+      "name": "HMDB00208",
+      "datatype": "Decimal",
+      "description": "Oxoglutaric acid - metabolite concentration (TCA cycle, energy metabolism), expressed as a z-score (standardized against the cohort mean/SD). Dimensionless; theoretical domain is all real numbers (no fixed min/max).",
+      "unit": "z-score",
+      "title_label": "Oxoglutaric acid"
+    },
+    {
+      "name": "test_result_21",
+      "datatype": "Decimal",
+      "description": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "unit": "z-score",
+      "title_label": "XXXXXXXXXXXXXXX"
+    }
+  ],
+  "number_of_variables": 77
+}
