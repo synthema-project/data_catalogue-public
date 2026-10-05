@@ -4,6 +4,10 @@ pipeline {
             label 'jenkins-dev'
         }
     }
+    parameters {
+        string(name: 'K8S_NAMESPACE', defaultValue: 'synthema-dev', description: 'Existing target namespace for all service resources')
+    }
+    options { disableConcurrentBuilds() }
     environment {
         APP_NAME = "data-catalogue"
         MAJOR_RELEASE = 0.1
@@ -31,6 +35,7 @@ pipeline {
         // **************************
         stage("Unit_Tests"){
             steps{
+                sh 'docker run --rm --network none ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test python -m pytest tests/test_bundled_configurations.py -q'
                 sh 'docker container run -e "PYTHONPATH=/tests" --name ${APP_NAME}_test_$(date +%s) --rm ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test python -m pytest tests/unit2.py' //-p 83:83
             }
         }

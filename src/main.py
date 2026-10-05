@@ -21,7 +21,7 @@ from sqlmodel import select
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI()
+app = FastAPI(dependencies=[Depends(require_authentication)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,11 +34,19 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     create_db_and_tables()
+    from database import migrate_dataset_partitions
+    migrate_dataset_partitions()
+    from pool_reporting import migrate_pool_reporting
+    migrate_pool_reporting()
     add_new_metadata_columns()
     #add_use_case_column()
     add_datasets_column_to_usecases()
     migrate_usecase_datasets_to_jsonb()
     migrate_schema_and_metadata_columns()
+    from database import engine
+    from configuration_store import bootstrap_configurations
+    versions = bootstrap_configurations(engine, _get_minio_client)
+    logger.info("Bundled evaluation configurations ready: %s", versions)
 
 #@app.post("/metadata", tags=["data-catalogue"])
 #async def save_dataset_info_to_database_endpoint(node_dataset: NodeDatasetInfo, session: Session = Depends(get_session)):
@@ -56,7 +64,10 @@ async def save_dataset_info_to_database_endpoint(
 ):
 #async def save_dataset_info_to_database_endpoint(node : str, disease : str, path : str, session: Session = Depends(get_session)):
     try:
-        #logger.info(f"Saving dataset info to the database for node: {node_dataset.node}, disease: {node_dataset.disease}")
+        if not current_user.has_role('Admin') and not any(
+            role.rpartition(':')[0] == node_dataset.node for role in current_user.synthema_roles
+        ):
+            raise HTTPException(403, 'Your account cannot register datasets for this node')
         logger.info(f"Saving metadata for node={node_dataset.node}, use_case={node_dataset.use_case}")
         
         # Save per-dataset metadata
@@ -425,17 +436,28 @@ async def register_synthetic_pool(
 ):
     """Register a new synthetic data pool from client generation."""
     from models import SyntheticDataPool
+    from uuid import UUID
 
+    require_validation_service(current_user)
     try:
+        supplied_id = pool_metadata.get("pool_id")
+        if supplied_id is not None:
+            supplied_id = str(UUID(supplied_id))
         pool = SyntheticDataPool(
+            **({"pool_id": supplied_id} if supplied_id else {}),
             use_case=use_case,
             sdg_model_name=sdg_model_name,
             node_name=pool_metadata.get("node_name", "unknown"),
             n_samples=pool_metadata.get("n_samples", 0),
             s3_uris=pool_metadata.get("s3_uris", {}),
             local_paths=pool_metadata.get("local_paths", {}),
-            validation_reports=pool_metadata.get("validation_reports", {}),
-            status="pending_approval"
+            validation_reports={},
+            validation_details={"expected_nodes": pool_metadata.get("validation_nodes", []),
+                                "privacy_evaluated": False, "utility_reports": {},
+                                "required_reports": ["utility", "privacy", "fidelity"],
+                                "dataset_snapshot": pool_metadata.get("dataset_snapshot"),
+                                "task_id": pool_metadata.get("task_id")},
+            status="awaiting_reports"
         )
         session.add(pool)
         session.commit()
@@ -447,590 +469,183 @@ async def register_synthetic_pool(
             "pool_id": pool.pool_id,
             "use_case": pool.use_case,
             "status": pool.status,
+            "validated": pool.status in {"approved", "published"},
             "created_at": pool.created_at.isoformat()
         }
     except Exception as e:
         logger.error(f"Failed to register synthetic pool: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/synthetic-pools/{pool_id}", tags=["synthetic-pools"])
-async def get_synthetic_pool(pool_id: str, session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Retrieve details of a synthetic data pool."""
-    from models import SyntheticDataPool
-
-    try:
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        return {
-            "pool_id": pool.pool_id,
-            "use_case": pool.use_case,
-            "sdg_model_name": pool.sdg_model_name,
-            "node_name": pool.node_name,
-            "status": pool.status,
-            "n_samples": pool.n_samples,
-            "s3_uris": pool.s3_uris,
-            "validation_reports": pool.validation_reports,
-            "approval_reason": pool.approval_reason,
-            "rejection_reason": pool.rejection_reason,
-            "approved_by": pool.approved_by,
-            "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
-            "created_at": pool.created_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to fetch pool {pool_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/synthetic-pools", tags=["synthetic-pools"])
-async def list_synthetic_pools(
-    status: Optional[str] = None,
-    use_case: Optional[str] = None,
-    session: Session = Depends(get_session),
-    current_user: UserClaims = Depends(require_authentication),
-):
-    """List synthetic data pools, optionally filtered by status and/or use_case.
-
-    Used by the dashboard validation queue to fetch pools awaiting expert-committee
-    approval (status="pending_approval").
-    """
-    from models import SyntheticDataPool
-
-    try:
-        query = session.query(SyntheticDataPool)
-        if status:
-            query = query.filter(SyntheticDataPool.status == status)
-        if use_case:
-            query = query.filter(SyntheticDataPool.use_case == use_case)
-        pools = query.order_by(SyntheticDataPool.created_at.desc()).all()
-
-        return {
-            "pools": [
-                {
-                    "pool_id": pool.pool_id,
-                    "use_case": pool.use_case,
-                    "sdg_model_name": pool.sdg_model_name,
-                    "node_name": pool.node_name,
-                    "status": pool.status,
-                    "n_samples": pool.n_samples,
-                    "s3_uris": pool.s3_uris,
-                    "validation_reports": pool.validation_reports,
-                    "approval_reason": pool.approval_reason,
-                    "rejection_reason": pool.rejection_reason,
-                    "approved_by": pool.approved_by,
-                    "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
-                    "created_at": pool.created_at.isoformat()
-                }
-                for pool in pools
-            ]
-        }
-    except Exception as e:
-        logger.error(f"Failed to list synthetic pools: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/synthetic-pools/{pool_id}/approve", tags=["synthetic-pools"])
-async def approve_synthetic_pool(pool_id: str, approved_by: str = "system", session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Approve a synthetic data pool for publication."""
-    from models import SyntheticDataPool
-    from datetime import datetime
-
-    try:
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        if pool.status != "pending_approval":
-            raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot approve")
-
-        pool.status = "approved"
-        pool.approved_by = approved_by
-        pool.approved_at = datetime.utcnow()
-        pool.updated_at = datetime.utcnow()
-
-        session.add(pool)
-        session.commit()
-
-        logger.info(f"Pool {pool_id} approved by {approved_by}")
-
-        return {
-            "pool_id": pool.pool_id,
-            "status": pool.status,
-            "approved_by": pool.approved_by,
-            "approved_at": pool.approved_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to approve pool {pool_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/synthetic-pools/{pool_id}/reject", tags=["synthetic-pools"])
-async def reject_synthetic_pool(pool_id: str, rejected_by: str = "system", reason: str = "", session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Reject a synthetic data pool."""
-    from models import SyntheticDataPool
-    from datetime import datetime
-
-    try:
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        if pool.status != "pending_approval":
-            raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot reject")
-
-        pool.status = "rejected"
-        pool.rejected_by = rejected_by
-        pool.rejection_reason = reason
-        pool.rejected_at = datetime.utcnow()
-        pool.updated_at = datetime.utcnow()
-
-        session.add(pool)
-        session.commit()
-
-        logger.info(f"Pool {pool_id} rejected by {rejected_by}. Reason: {reason}")
-
-        return {
-            "pool_id": pool.pool_id,
-            "status": pool.status,
-            "rejected_by": pool.rejected_by,
-            "rejection_reason": pool.rejection_reason,
-            "rejected_at": pool.rejected_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to reject pool {pool_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-# ============ Node Capability Endpoints ============
-
-@app.post("/nodes", tags=["nodes"])
-async def register_or_update_node(
-    node_name: str,
-    cpu_cores: Optional[int] = None,
-    memory_gb: Optional[float] = None,
-    storage_gb: Optional[float] = None,
-    score: Optional[float] = None,
-    capacity: Optional[str] = None,
-    session: Session = Depends(get_session)
-):
-    """Register or update node capability information."""
-    from models import NodeInfo
-
-    try:
-        node = session.query(NodeInfo).filter(NodeInfo.node_name == node_name).first()
-        if not node:
-            node = NodeInfo(node_name=node_name)
-
-        if cpu_cores is not None:
-            node.cpu_cores = cpu_cores
-        if memory_gb is not None:
-            node.memory_gb = memory_gb
-        if storage_gb is not None:
-            node.storage_gb = storage_gb
-        if score is not None:
-            node.score = score
-        if capacity is not None:
-            node.capacity = capacity
-
-        node.updated_at = datetime.utcnow()
-        session.add(node)
-        session.commit()
-        session.refresh(node)
-
-        logger.info(f"Registered/updated node {node_name}")
-
-        return {
-            "node_name": node.node_name,
-            "cpu_cores": node.cpu_cores,
-            "memory_gb": node.memory_gb,
-            "storage_gb": node.storage_gb,
-            "score": node.score,
-            "capacity": node.capacity,
-            "status": node.status,
-            "updated_at": node.updated_at.isoformat()
-        }
-    except Exception as e:
-        logger.error(f"Failed to register node {node_name}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/nodes/{node_name}", tags=["nodes"])
-async def get_node_info(node_name: str, session: Session = Depends(get_session)):
-    """Retrieve node capability information."""
-    from models import NodeInfo
-
-    try:
-        node = session.query(NodeInfo).filter(NodeInfo.node_name == node_name).first()
-        if not node:
-            return {"node_name": node_name, "cpu_cores": None, "memory_gb": None, "storage_gb": None, "score": None, "capacity": None, "status": "unknown"}
-
-        return {
-            "node_name": node.node_name,
-            "cpu_cores": node.cpu_cores,
-            "memory_gb": node.memory_gb,
-            "storage_gb": node.storage_gb,
-            "score": node.score,
-            "capacity": node.capacity,
-            "status": node.status
-        }
-    except Exception as e:
-        logger.error(f"Failed to fetch node {node_name}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-
-# ============ Synthetic Pool Upload (MinIO) ============
-import io as _io
-import os as _os
-from fastapi import UploadFile, File, Form
-from minio import Minio
-from minio.error import S3Error
-
-
-def _get_minio_client() -> Minio:
-    endpoint = _os.getenv("MINIO_ENDPOINT", "minio:9000")
-    endpoint = endpoint.replace("http://", "").replace("https://", "")
-    return Minio(
-        endpoint=endpoint,
-        access_key=_os.getenv("MINIO_ACCESS_KEY", "admin"),
-        secret_key=_os.getenv("MINIO_SECRET_KEY", "adminpassword"),
-        secure=_os.getenv("MINIO_SECURE", "false").lower() == "true",
-    )
-
-
-@app.post("/synthetic-pools/upload", tags=["synthetic-pools"])
-async def upload_synthetic_pool_to_minio(
-    file: UploadFile = File(...),
-    experiment_id: str = Form(...),
-    report_type: Optional[str] = Form(None),
-    node_id: Optional[str] = Form(None),
-    current_user: UserClaims = Depends(require_authentication),
-):
-    """Upload a synthetic data pool (or validation report) to the MinIO data plane.
-
-    Object layout matches the FL server's direct uploads so both paths are interchangeable:
-      * pool   -> models/{experiment_id}/synthetic_big_pool.csv
-      * report -> models/{experiment_id}/reports/node_{node_id}_{report_type}.html
-
-    Pass ``report_type`` (e.g. "utility"/"privacy") for an HTML report; omit it for a CSV pool.
-    Returns the bucket, object name and an ``s3://`` URI.
-    """
-    bucket = _os.getenv("MINIO_BUCKET", "synthema-catalogue")
-    data = await file.read()
-
-    if report_type:
-        object_name = f"models/{experiment_id}/reports/node_{node_id or 'agg'}_{report_type}.html"
-        content_type = "text/html"
-    else:
-        object_name = f"models/{experiment_id}/synthetic_big_pool.csv"
-        content_type = "text/csv"
-
-    try:
-        client = _get_minio_client()
-        if not client.bucket_exists(bucket):
-            client.make_bucket(bucket)
-        client.put_object(
-            bucket_name=bucket,
-            object_name=object_name,
-            data=_io.BytesIO(data),
-            length=len(data),
-            content_type=content_type,
-        )
-        logger.info(f"Uploaded {object_name} to MinIO bucket {bucket}")
-        return {
-            "bucket": bucket,
-            "object_name": object_name,
-            "uri": f"s3://{bucket}/{object_name}",
-            "size": len(data),
-        }
-    except S3Error as e:
-        logger.error(f"MinIO upload failed: {e}")
-        raise HTTPException(status_code=500, detail=f"MinIO upload failed: {e}")
-
-
-@app.get("/synthetic-pools/{pool_id}/reports/{report_key}", tags=["synthetic-pools"])
-async def get_synthetic_pool_report(
-    pool_id: str, report_key: str, session: Session = Depends(get_session),
-    current_user: UserClaims = Depends(require_authentication),
-):
-    """Stream a pool's validation report HTML from MinIO (browser-openable).
-
-    Resolves ``report_key`` against the pool's own ``validation_reports`` map, so
-    only objects the pool references can be fetched (no arbitrary object access).
-    This lets the dashboard render reports without exposing MinIO to the browser.
-    """
-    from models import SyntheticDataPool
-
-    pool = session.query(SyntheticDataPool).filter(
-        SyntheticDataPool.pool_id == pool_id
-    ).first()
-    if not pool:
-        raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-    reports = pool.validation_reports or {}
-    uri = reports.get(report_key)
-    if not uri:
-        raise HTTPException(
-            status_code=404, detail=f"Report '{report_key}' not found for pool {pool_id}"
-        )
-
-    # Parse "s3://bucket/object" or "bucket/object" into bucket + object key.
-    raw = uri.split("://", 1)[-1]
-    parts = raw.split("/", 1)
-    if len(parts) != 2 or not parts[1]:
-        raise HTTPException(status_code=400, detail="Malformed report URI in pool record")
-    bucket, object_name = parts[0], parts[1]
-
-    try:
-        client = _get_minio_client()
-        obj = client.get_object(bucket, object_name)
-        content = obj.read()
-        obj.close()
-        obj.release_conn()
-    except S3Error as e:
-        raise HTTPException(status_code=404, detail=f"Report object unavailable: {e}")
-
-    return Response(content=content, media_type="text/html")
-
-
-# ============ Synthetic Data Pool Management Endpoints ============
-
-@app.post("/synthetic-pools", tags=["synthetic-pools"])
-async def register_synthetic_pool(
-    use_case: str,
-    sdg_model_name: str,
-    pool_metadata: Dict,
-    session: Session = Depends(get_session),
-    current_user: UserClaims = Depends(require_authentication),
-):
-    """Register a new synthetic data pool from client generation."""
-    from models import SyntheticDataPool
-
-    try:
-        pool = SyntheticDataPool(
-            use_case=use_case,
-            sdg_model_name=sdg_model_name,
-            node_name=pool_metadata.get("node_name", "unknown"),
-            n_samples=pool_metadata.get("n_samples", 0),
-            s3_uris=pool_metadata.get("s3_uris", {}),
-            local_paths=pool_metadata.get("local_paths", {}),
-            validation_reports=pool_metadata.get("validation_reports", {}),
-            validation_metrics=pool_metadata.get("validation_metrics", {}),
-            status="pending_approval"
-        )
-        session.add(pool)
-        session.commit()
-        session.refresh(pool)
-
-        logger.info(f"Registered synthetic pool {pool.pool_id} for {use_case}")
-
-        return {
-            "pool_id": pool.pool_id,
-            "use_case": pool.use_case,
-            "status": pool.status,
-            "created_at": pool.created_at.isoformat()
-        }
-    except Exception as e:
-        logger.error(f"Failed to register synthetic pool: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/synthetic-pools/{pool_id}", tags=["synthetic-pools"])
-async def get_synthetic_pool(pool_id: str, session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Retrieve details of a synthetic data pool."""
-    from models import SyntheticDataPool
-
-    try:
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        return {
-            "pool_id": pool.pool_id,
-            "use_case": pool.use_case,
-            "sdg_model_name": pool.sdg_model_name,
-            "node_name": pool.node_name,
-            "status": pool.status,
-            "n_samples": pool.n_samples,
-            "s3_uris": pool.s3_uris,
-            "validation_reports": pool.validation_reports,
-            "validation_metrics": pool.validation_metrics,
-            "approval_reason": pool.approval_reason,
-            "rejection_reason": pool.rejection_reason,
-            "approved_by": pool.approved_by,
-            "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
-            "created_at": pool.created_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to fetch pool {pool_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/synthetic-pools", tags=["synthetic-pools"])
-async def list_synthetic_pools(
-    status: Optional[str] = None,
-    use_case: Optional[str] = None,
-    session: Session = Depends(get_session),
-    current_user: UserClaims = Depends(require_authentication),
-):
-    """List synthetic data pools, optionally filtered by status and/or use_case.
-
-    Used by the dashboard validation queue to fetch pools awaiting expert-committee
-    approval (status="pending_approval").
-    """
-    from models import SyntheticDataPool
-
-    try:
-        query = session.query(SyntheticDataPool)
-        if status:
-            query = query.filter(SyntheticDataPool.status == status)
-        if use_case:
-            query = query.filter(SyntheticDataPool.use_case == use_case)
-        pools = query.order_by(SyntheticDataPool.created_at.desc()).all()
-
-        return {
-            "pools": [
-                {
-                    "pool_id": pool.pool_id,
-                    "use_case": pool.use_case,
-                    "sdg_model_name": pool.sdg_model_name,
-                    "node_name": pool.node_name,
-                    "status": pool.status,
-                    "n_samples": pool.n_samples,
-                    "s3_uris": pool.s3_uris,
-                    "validation_reports": pool.validation_reports,
-                    "validation_metrics": pool.validation_metrics,
-                    "approval_reason": pool.approval_reason,
-                    "rejection_reason": pool.rejection_reason,
-                    "approved_by": pool.approved_by,
-                    "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
-                    "created_at": pool.created_at.isoformat()
-                }
-                for pool in pools
-            ]
-        }
-    except Exception as e:
-        logger.error(f"Failed to list synthetic pools: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/synthetic-pools/{pool_id}/approve", tags=["synthetic-pools"])
-async def approve_synthetic_pool(pool_id: str, approved_by: str = "system", session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Approve a synthetic data pool for publication."""
-    from models import SyntheticDataPool
-    from datetime import datetime
-
-    try:
-        if os.getenv("AUTH_DISABLE_TESTS", "false").lower() != "true" and not current_user.has_role(os.getenv("EXPERT_COMMITTEE_ROLE", "comite_expert")):
-            raise HTTPException(status_code=403, detail="Expert committee role required")
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        if pool.status != "pending_approval":
-            raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot approve")
-
-        pool.status = "approved"
-        pool.approved_by = approved_by
-        pool.approved_at = datetime.utcnow()
-        pool.updated_at = datetime.utcnow()
-
-        session.add(pool)
-        session.commit()
-
-        logger.info(f"Pool {pool_id} approved by {approved_by}")
-
-        return {
-            "pool_id": pool.pool_id,
-            "status": pool.status,
-            "approved_by": pool.approved_by,
-            "approved_at": pool.approved_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to approve pool {pool_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/synthetic-pools/{pool_id}/reject", tags=["synthetic-pools"])
-async def reject_synthetic_pool(pool_id: str, rejected_by: str = "system", reason: str = "", session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
-    """Reject a synthetic data pool."""
-    from models import SyntheticDataPool
-    from datetime import datetime
-
-    try:
-        if os.getenv("AUTH_DISABLE_TESTS", "false").lower() != "true" and not current_user.has_role(os.getenv("EXPERT_COMMITTEE_ROLE", "comite_expert")):
-            raise HTTPException(status_code=403, detail="Expert committee role required")
-        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-        if not pool:
-            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-
-        if pool.status != "pending_approval":
-            raise HTTPException(status_code=400, detail=f"Pool status is {pool.status}, cannot reject")
-
-        pool.status = "rejected"
-        pool.rejected_by = rejected_by
-        pool.rejection_reason = reason
-        pool.rejected_at = datetime.utcnow()
-        pool.updated_at = datetime.utcnow()
-
-        session.add(pool)
-        session.commit()
-
-        logger.info(f"Pool {pool_id} rejected by {rejected_by}. Reason: {reason}")
-
-        return {
-            "pool_id": pool.pool_id,
-            "status": pool.status,
-            "rejected_by": pool.rejected_by,
-            "rejection_reason": pool.rejection_reason,
-            "rejected_at": pool.rejected_at.isoformat()
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to reject pool {pool_id}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/synthetic-pools/{pool_id}/validation", tags=["synthetic-pools"])
-async def add_synthetic_pool_validation(
-    pool_id: str,
-    validation: Dict,
+async def register_pool_utility_report(
+    pool_id: str, payload: Dict,
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication),
 ):
-    """Attach one node's validation metrics and report URI to a pool."""
     from models import SyntheticDataPool
-    pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
-    if not pool:
-        raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
-    node = str(validation.get("node_name", "unknown"))
-    reports = dict(pool.validation_reports or {})
-    metrics = dict(pool.validation_metrics or {})
-    if validation.get("report_uri"):
-        reports[node] = validation["report_uri"]
-    metrics[node] = validation.get("metrics", {})
-    pool.validation_reports = reports
-    pool.validation_metrics = metrics
-    pool.updated_at = datetime.utcnow()
+    from pool_reporting import attach_report, start_review
+    pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).with_for_update().first()
+    if pool is None:
+        raise HTTPException(status_code=404, detail="Pool not found")
+    require_validation_service(current_user)
+    from report_storage import require_private_bucket
+    import os
+    try:
+        require_private_bucket(_get_minio_client(), os.getenv('MINIO_REPORT_BUCKET', 'synthetic-validation-reports'))
+    except Exception as error:
+        raise HTTPException(503, 'Private report storage is unavailable or permits anonymous access') from error
+    attach_report(pool, payload)
+    session.add(pool)
+    session.commit()  # Preserve reports even if the directory is unavailable.
+    # Commit releases the row lock. Reacquire it before freezing the roster.
+    pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).with_for_update().populate_existing().first()
+    if pool.status == "awaiting_reviewers":
+        try:
+            start_review(pool)
+        except HTTPException as error:
+            logger.warning("Pool reports saved; reviewer snapshot pending: %s", error.detail)
     session.add(pool)
     session.commit()
-    return {"pool_id": pool.pool_id, "node_name": node, "reports": reports, "metrics": metrics}
+    return {"pool_id": pool.pool_id, "status": pool.status, "validated": False}
 
 
-# ============ Node Capability Endpoints ============
+@app.get("/synthetic-pools/{pool_id}", tags=["synthetic-pools"])
+async def get_synthetic_pool(pool_id: str, session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
+    """Retrieve details of a synthetic data pool."""
+    from models import SyntheticDataPool
+
+    try:
+        pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).first()
+        if not pool:
+            raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
+
+        return {
+            "pool_id": pool.pool_id,
+            "use_case": pool.use_case,
+            "sdg_model_name": pool.sdg_model_name,
+            "node_name": pool.node_name,
+            "status": pool.status,
+            "validated": pool.status in {"approved", "published"},
+            "n_samples": pool.n_samples,
+            "s3_uris": pool.s3_uris,
+            "validation_reports": visible_reports(pool, current_user),
+            "validation_details": review_summary(pool, current_user),
+            "approval_reason": pool.approval_reason,
+            "rejection_reason": pool.rejection_reason,
+            "approved_by": pool.approved_by,
+            "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
+            "created_at": pool.created_at.isoformat()
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to fetch pool {pool_id}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/synthetic-pools", tags=["synthetic-pools"])
+async def list_synthetic_pools(
+    status: Optional[str] = None,
+    use_case: Optional[str] = None,
+    session: Session = Depends(get_session),
+    current_user: UserClaims = Depends(require_authentication),
+):
+    """List synthetic data pools, optionally filtered by status and/or use_case.
+
+    Used by the dashboard validation queue to fetch pools awaiting expert-committee
+    approval (status="pending_approval").
+    """
+    from models import SyntheticDataPool
+
+    try:
+        query = session.query(SyntheticDataPool)
+        if status:
+            query = query.filter(SyntheticDataPool.status == status)
+        if use_case:
+            query = query.filter(SyntheticDataPool.use_case == use_case)
+        pools = query.order_by(SyntheticDataPool.created_at.desc()).all()
+
+        return {
+            "pools": [
+                {
+                    "pool_id": pool.pool_id,
+                    "use_case": pool.use_case,
+                    "sdg_model_name": pool.sdg_model_name,
+                    "node_name": pool.node_name,
+                    "status": pool.status,
+                    "validated": pool.status in {"approved", "published"},
+                    "n_samples": pool.n_samples,
+                    "s3_uris": pool.s3_uris,
+                    "validation_reports": visible_reports(pool, current_user),
+                    "validation_details": review_summary(pool, current_user),
+                    "approval_reason": pool.approval_reason,
+                    "rejection_reason": pool.rejection_reason,
+                    "approved_by": pool.approved_by,
+                    "approved_at": pool.approved_at.isoformat() if pool.approved_at else None,
+                    "created_at": pool.created_at.isoformat()
+                }
+                for pool in pools
+            ]
+        }
+    except Exception as e:
+        logger.error(f"Failed to list synthetic pools: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+def require_validation_service(user):
+    if not user.has_role("Expert Committee"):
+        raise HTTPException(403, "Validation service role required")
+
+
+@app.post("/synthetic-pools/{pool_id}/start-review", tags=["synthetic-pools"])
+async def begin_pool_review(pool_id: str, session: Session = Depends(get_session),
+                            current_user: UserClaims = Depends(require_authentication)):
+    from models import SyntheticDataPool
+    from pool_reporting import start_review
+    require_validation_service(current_user)
+    pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).with_for_update().first()
+    if pool is None:
+        raise HTTPException(404, "Pool not found")
+    start_review(pool)
+    session.add(pool)
+    session.commit()
+    return {"pool_id": pool_id, "status": pool.status}
+
+
+def record_pool_decision(session, pool_id, user, decision, reason=""):
+    from models import SyntheticDataPool
+    pool = session.query(SyntheticDataPool).filter(SyntheticDataPool.pool_id == pool_id).with_for_update().first()
+    if pool is None:
+        raise HTTPException(404, "Pool not found")
+    decide(pool, user, decision, reason)
+    if pool.status == "approved":
+        pool.status = "approval_pending_storage"
+    session.add(pool)
+    session.commit()
+    from pool_storage import synchronize_validation_tag
+    if pool.status in {"approval_pending_storage", "rejected", "published"}:
+        synchronize_validation_tag(pool, _get_minio_client())
+    if pool.status == "approval_pending_storage":
+        pool.status = "approved"
+        session.add(pool)
+        session.commit()
+    return {"pool_id": pool_id, "status": pool.status,
+            "validated": pool.status in {"approved", "published"},
+            "validation_details": review_summary(pool, user)}
+
+
+@app.post("/synthetic-pools/{pool_id}/approve", tags=["synthetic-pools"])
+async def approve_synthetic_pool(pool_id: str, session: Session = Depends(get_session),
+                                 current_user: UserClaims = Depends(require_authentication)):
+    return record_pool_decision(session, pool_id, current_user, "approved")
+
+
+@app.post("/synthetic-pools/{pool_id}/reject", tags=["synthetic-pools"])
+async def reject_synthetic_pool(pool_id: str, reason: str = "", session: Session = Depends(get_session),
+                                current_user: UserClaims = Depends(require_authentication)):
+    return record_pool_decision(session, pool_id, current_user, "rejected", reason)
+
 
 @app.post("/nodes", tags=["nodes"])
 async def register_or_update_node(
@@ -1196,7 +811,7 @@ async def get_synthetic_pool_report(
     if not pool:
         raise HTTPException(status_code=404, detail=f"Pool {pool_id} not found")
 
-    reports = pool.validation_reports or {}
+    reports = visible_reports(pool, current_user)
     uri = reports.get(report_key)
     if not uri:
         raise HTTPException(
@@ -1226,9 +841,36 @@ async def get_synthetic_pool_report(
 async def healthcheck():
     return {"status": "ok"}
 
+
+@app.post("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
+async def publish_evaluation_configuration(use_case: str, payload: Dict,
+    session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
+    if not current_user.has_role("Admin"):
+        raise HTTPException(403, "Administrator role required to publish evaluation settings")
+    from configuration_store import store_configuration
+    return store_configuration(use_case, payload, session, _get_minio_client)
+
+
+@app.get("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
+async def get_evaluation_configuration(use_case: str, version: Optional[str] = None,
+    session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
+    from models import EvaluationDocuments
+    query = session.query(EvaluationDocuments).filter(EvaluationDocuments.use_case == use_case)
+    if version:
+        query = query.filter(EvaluationDocuments.version == version)
+    record = query.order_by(EvaluationDocuments.created_at.desc()).first()
+    if not record:
+        raise HTTPException(404, "No published evaluation configuration for this disease")
+    return record.model_dump()
+
+
 if __name__ == "__main__":
     from config import settings
     uvicorn.run(app, host="0.0.0.0", port=settings.APP_PORT)
+
+
+
+
 
 
 

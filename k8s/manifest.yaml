@@ -8,7 +8,6 @@ metadata:
     env: dev
     team: synthema
     component: data-catalogue
-  namespace: synthema-dev
 spec:
   replicas: 1
   selector:
@@ -66,6 +65,12 @@ spec:
               configMapKeyRef:
                 name: postgres-config
                 key: KEYCLOAK_CLIENT_ID
+          - name: KEYCLOAK_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: data-catalogue-postgres-secret
+                key: KEYCLOAK_CLIENT_SECRET
+                optional: true
           - name: KEYCLOAK_REALM_NAME
             valueFrom:
               configMapKeyRef:
@@ -131,7 +136,6 @@ metadata:
     app: data-catalogue
     component: data-catalogue
   name: data-catalogue-service
-  namespace: synthema-dev
 spec:
   type: ClusterIP
   selector:
@@ -152,7 +156,6 @@ metadata:
     app: data-catalogue
     component: data-catalogue
   name: data-catalogue-ingress-rule
-  namespace: synthema-dev
 spec:
   ingressClassName: nginx
   rules:

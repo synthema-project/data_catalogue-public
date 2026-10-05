@@ -262,7 +262,8 @@ def migrate_schema_and_metadata_columns():
 
 
 def get_session():
-    return Session(engine)
+    with Session(engine) as session:
+        yield session
 
 
 
@@ -270,10 +271,9 @@ def get_session():
 
 
 
-
-
-
-
-
-
-
+def migrate_dataset_partitions():
+    with engine.begin() as connection:
+        for name, kind in [('dataset_role', 'VARCHAR'), ('collection_id', 'VARCHAR'),
+                           ('configuration_version', 'VARCHAR'), ('dataset_meta', 'JSON'),
+                           ('evaluation_configuration', 'JSON')]:
+            connection.execute(text(f"ALTER TABLE data_catalogue ADD COLUMN IF NOT EXISTS {name} {kind}"))
