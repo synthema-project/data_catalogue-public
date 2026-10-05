@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SYNTHEMA evaluation configuration schema",
+  "description": "Configuration schema for utility and privacy evaluation metadata.",
+  "type": "object",
+  "required": [
+    "utility_evaluation",
+    "privacy_evaluation"
+  ],
+  "properties": {
+    "utility_evaluation": {
+      "type": "object",
+      "description": "Utility evaluation settings for clinical and genomic variables plus survival endpoints.",
+      "required": [
+        "clinical_variables",
+        "genomic_variables"
+      ],
+      "properties": {
+        "clinical_variables": {
+          "type": "array",
+          "description": "Clinical variables used in utility evaluation.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "genomic_variables": {
+          "type": "array",
+          "description": "Genomic variables used in utility evaluation.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "survival_endpoints": {
+          "type": "array",
+          "description": "List of survival endpoint definitions.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "time_column",
+              "event_column",
+              "stratification",
+              "description"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Human-readable endpoint name."
+              },
+              "time_column": {
+                "type": "string",
+                "description": "Column name containing the endpoint time value."
+              },
+              "event_column": {
+                "type": "string",
+                "description": "Column name containing the endpoint event indicator."
+              },
+              "stratification": {
+                "type": "string",
+                "description": "Column that specifies the grouping variable for stratified survival curves."
+              },
+              "description": {
+                "type": "string",
+                "description": "Description of the survival endpoint."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "privacy_evaluation": {
+      "type": "object",
+      "description": "Privacy-related evaluation settings.",
+      "required": [
+        "known_attributes",
+        "sensitive_attributes",
+        "differential_privacy"
+      ],
+      "properties": {
+        "known_attributes": {
+          "type": "array",
+          "description": "Attributes that are known or quasi-identifiers.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sensitive_attributes": {
+          "type": "array",
+          "description": "Attributes considered sensitive for privacy evaluation.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "differential_privacy": {
+          "type": "boolean",
+          "description": "Flag indicating whether differential privacy is enabled."
+        },
+        "split_holdout_data": {
+          "type": "number",
+          "description": "Fraction of data to hold out for privacy evaluation (0.0 to 1.0)",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tpr_fpr_threshold": {
+          "type": "array",
+          "description": "Thresholds for True Positive Rate and False Positive Rate each between 0.0 and 1.0",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
