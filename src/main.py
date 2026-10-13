@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request, Depends, Body
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Depends, Body
 from fastapi.responses import JSONResponse, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,7 +21,9 @@ from sqlmodel import select
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(dependencies=[Depends(require_authentication)])
+app = FastAPI()
+# Keep data APIs authenticated while allowing token-free Kubernetes probes.
+data_routes = APIRouter(dependencies=[Depends(require_authentication)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -56,7 +58,7 @@ def on_startup():
 #    except HTTPException as e:
 #        raise e
 
-@app.post("/metadata", tags=["data-catalogue"])
+@data_routes.post("/metadata", tags=["data-catalogue"])
 async def save_dataset_info_to_database_endpoint(
     node_dataset: NodeDatasetInfo, 
     session: Session = Depends(get_session),
@@ -86,7 +88,7 @@ async def save_dataset_info_to_database_endpoint(
         logger.exception("Unexpected error while saving dataset info to the database")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 '''
-@app.get("/usecases", tags=["data-catalogue"])
+@data_routes.get("/usecases", tags=["data-catalogue"])
 async def get_use_cases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -96,7 +98,7 @@ async def get_use_cases(
 
     return {"use_cases": [uc.model_dump() for uc in ucs]}
 
-@app.get("/usecases/{use_case}")
+@data_routes.get("/usecases/{use_case}")
 def get_use_case(
     use_case: str, 
     db: Session = Depends(get_session),
@@ -113,7 +115,7 @@ def get_use_case(
     }
 '''
 '''
-@app.get("/usecases", tags=["data-catalogue"])
+@data_routes.get("/usecases", tags=["data-catalogue"])
 async def get_use_cases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -121,7 +123,7 @@ async def get_use_cases(
     use_cases = get_all_use_cases(session)
     return {"use_cases": [uc.model_dump() for uc in use_cases]}
 '''
-@app.get("/usecases", tags=["data-catalogue"])
+@data_routes.get("/usecases", tags=["data-catalogue"])
 async def get_use_cases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -140,7 +142,7 @@ async def get_use_cases(
     }
 
 
-@app.get("/usecases/{use_case}", tags=["data-catalogue"])
+@data_routes.get("/usecases/{use_case}", tags=["data-catalogue"])
 async def get_use_case(
     use_case: str,
     session: Session = Depends(get_session),
@@ -154,7 +156,7 @@ async def get_use_case(
     }
 
 
-@app.delete("/usecases/all", tags=["data-catalogue"])
+@data_routes.delete("/usecases/all", tags=["data-catalogue"])
 async def delete_all_usecases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -162,7 +164,7 @@ async def delete_all_usecases(
     delete_all_use_cases(session)
     return {"detail": "All use-cases have been deleted"}
 '''
-@app.delete("/usecases/all", tags=["data-catalogue"])
+@data_routes.delete("/usecases/all", tags=["data-catalogue"])
 def delete_all_usecases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -170,7 +172,7 @@ def delete_all_usecases(
     delete_all_use_cases_and_datasets(session)
     return {"detail": "All use-cases AND dataset metadata have been deleted"}
 '''
-@app.get("/metadata/{disease}", tags=["data-catalogue"])
+@data_routes.get("/metadata/{disease}", tags=["data-catalogue"])
 async def retrieve_dataset_info(
     node: str, 
     disease: str, 
@@ -183,7 +185,7 @@ async def retrieve_dataset_info(
     except HTTPException as e:
         raise e
 
-@app.get("/metadata", tags=["data-catalogue"])
+@data_routes.get("/metadata", tags=["data-catalogue"])
 async def get_all_datasets(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -193,7 +195,7 @@ async def get_all_datasets(
         raise HTTPException(status_code=404, detail="No datasets found")
     return {"datasets": datasets}
 '''
-@app.delete("/usecases/all")
+@data_routes.delete("/usecases/all")
 def delete_all_usecases(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -253,7 +255,7 @@ def delete_all_usecases(
 #        logging.error(f"Error processing DELETE request: {e}")
 #        raise HTTPException(status_code=500, detail=str(e))
 
-@app.delete("/metadata", tags=["data-catalogue"])
+@data_routes.delete("/metadata", tags=["data-catalogue"])
 async def delete_dataset(
     path: str,
     session: Session = Depends(get_session),
@@ -269,7 +271,7 @@ async def delete_dataset(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.delete("/metadata/all", tags=["data-catalogue"])
+@data_routes.delete("/metadata/all", tags=["data-catalogue"])
 async def delete_all_datasets(
     session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication)
@@ -285,7 +287,7 @@ async def delete_all_datasets(
         raise HTTPException(status_code=500, detail=str(e))
 
 # If you use app (not a router), add it to the same file:
-@app.delete("/usecases/dataset", tags=["data-catalogue"])
+@data_routes.delete("/usecases/dataset", tags=["data-catalogue"])
 def delete_dataset_from_use_case(
     dataset_path: str,
     session: Session = Depends(get_session),
@@ -299,7 +301,7 @@ def delete_dataset_from_use_case(
     return {"detail": "Dataset removed from use-case(s)"}
 
 
-@app.post("/synthetic_data/generation_request", tags=["data-catalogue"])
+@data_routes.post("/synthetic_data/generation_request", tags=["data-catalogue"])
 async def request_synthetic_data_generation(
     sdg_request_status: SyntheticDatasetGenerationRequestStatus,
     session: Session = Depends(get_session)
@@ -334,7 +336,7 @@ async def request_synthetic_data_generation(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@app.put("/synthetic_data/generation_request", tags=["data-catalogue"])
+@data_routes.put("/synthetic_data/generation_request", tags=["data-catalogue"])
 async def update_synthetic_data_generation_request(
     payload: UpdateSdgTaskBody = Body(...),
     session: Session = Depends(get_session),
@@ -366,7 +368,7 @@ async def update_synthetic_data_generation_request(
 
     return {"message": f"Task {payload.task_id} - Status {payload.status}"}
 
-@app.get("/synthetic_data/generation_request", tags=['data-catalogue'])
+@data_routes.get("/synthetic_data/generation_request", tags=['data-catalogue'])
 async def get_synthetic_data_generation_request(task_id: str,
                                                 session: Session = Depends(get_session)):
     """
@@ -397,7 +399,7 @@ async def get_synthetic_data_generation_request(task_id: str,
     return result
 
 
-@app.get("/synthetic_data/user_generation_requests", tags=['data-catalogue'])
+@data_routes.get("/synthetic_data/user_generation_requests", tags=['data-catalogue'])
 async def get_synthetic_data_user_generation_requests(
     username: str,
     session: Session = Depends(get_session)
@@ -426,7 +428,7 @@ async def get_synthetic_data_user_generation_requests(
 
 # ============ Synthetic Data Pool Management Endpoints ============
 
-@app.post("/synthetic-pools", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools", tags=["synthetic-pools"])
 async def register_synthetic_pool(
     use_case: str,
     sdg_model_name: str,
@@ -477,7 +479,7 @@ async def register_synthetic_pool(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.post("/synthetic-pools/{pool_id}/validation", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools/{pool_id}/validation", tags=["synthetic-pools"])
 async def register_pool_utility_report(
     pool_id: str, payload: Dict,
     session: Session = Depends(get_session),
@@ -510,7 +512,7 @@ async def register_pool_utility_report(
     return {"pool_id": pool.pool_id, "status": pool.status, "validated": False}
 
 
-@app.get("/synthetic-pools/{pool_id}", tags=["synthetic-pools"])
+@data_routes.get("/synthetic-pools/{pool_id}", tags=["synthetic-pools"])
 async def get_synthetic_pool(pool_id: str, session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
     """Retrieve details of a synthetic data pool."""
     from models import SyntheticDataPool
@@ -544,7 +546,7 @@ async def get_synthetic_pool(pool_id: str, session: Session = Depends(get_sessio
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/synthetic-pools", tags=["synthetic-pools"])
+@data_routes.get("/synthetic-pools", tags=["synthetic-pools"])
 async def list_synthetic_pools(
     status: Optional[str] = None,
     use_case: Optional[str] = None,
@@ -598,7 +600,7 @@ def require_validation_service(user):
         raise HTTPException(403, "Validation service role required")
 
 
-@app.post("/synthetic-pools/{pool_id}/start-review", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools/{pool_id}/start-review", tags=["synthetic-pools"])
 async def begin_pool_review(pool_id: str, session: Session = Depends(get_session),
                             current_user: UserClaims = Depends(require_authentication)):
     from models import SyntheticDataPool
@@ -635,19 +637,19 @@ def record_pool_decision(session, pool_id, user, decision, reason=""):
             "validation_details": review_summary(pool, user)}
 
 
-@app.post("/synthetic-pools/{pool_id}/approve", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools/{pool_id}/approve", tags=["synthetic-pools"])
 async def approve_synthetic_pool(pool_id: str, session: Session = Depends(get_session),
                                  current_user: UserClaims = Depends(require_authentication)):
     return record_pool_decision(session, pool_id, current_user, "approved")
 
 
-@app.post("/synthetic-pools/{pool_id}/reject", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools/{pool_id}/reject", tags=["synthetic-pools"])
 async def reject_synthetic_pool(pool_id: str, reason: str = "", session: Session = Depends(get_session),
                                 current_user: UserClaims = Depends(require_authentication)):
     return record_pool_decision(session, pool_id, current_user, "rejected", reason)
 
 
-@app.post("/nodes", tags=["nodes"])
+@data_routes.post("/nodes", tags=["nodes"])
 async def register_or_update_node(
     node_name: str,
     cpu_cores: Optional[int] = None,
@@ -698,7 +700,7 @@ async def register_or_update_node(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/nodes/{node_name}", tags=["nodes"])
+@data_routes.get("/nodes/{node_name}", tags=["nodes"])
 async def get_node_info(node_name: str, session: Session = Depends(get_session)):
     """Retrieve node capability information."""
     from models import NodeInfo
@@ -742,7 +744,7 @@ def _get_minio_client() -> Minio:
     )
 
 
-@app.post("/synthetic-pools/upload", tags=["synthetic-pools"])
+@data_routes.post("/synthetic-pools/upload", tags=["synthetic-pools"])
 async def upload_synthetic_pool_to_minio(
     file: UploadFile = File(...),
     experiment_id: str = Form(...),
@@ -792,7 +794,7 @@ async def upload_synthetic_pool_to_minio(
         raise HTTPException(status_code=500, detail=f"MinIO upload failed: {e}")
 
 
-@app.get("/synthetic-pools/{pool_id}/reports/{report_key}", tags=["synthetic-pools"])
+@data_routes.get("/synthetic-pools/{pool_id}/reports/{report_key}", tags=["synthetic-pools"])
 async def get_synthetic_pool_report(
     pool_id: str, report_key: str, session: Session = Depends(get_session),
     current_user: UserClaims = Depends(require_authentication),
@@ -842,7 +844,7 @@ async def healthcheck():
     return {"status": "ok"}
 
 
-@app.post("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
+@data_routes.post("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
 async def publish_evaluation_configuration(use_case: str, payload: Dict,
     session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
     if not current_user.has_role("Admin"):
@@ -851,7 +853,7 @@ async def publish_evaluation_configuration(use_case: str, payload: Dict,
     return store_configuration(use_case, payload, session, _get_minio_client)
 
 
-@app.get("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
+@data_routes.get("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])
 async def get_evaluation_configuration(use_case: str, version: Optional[str] = None,
     session: Session = Depends(get_session), current_user: UserClaims = Depends(require_authentication)):
     from models import EvaluationDocuments
@@ -863,6 +865,8 @@ async def get_evaluation_configuration(use_case: str, version: Optional[str] = N
         raise HTTPException(404, "No published evaluation configuration for this disease")
     return record.model_dump()
 
+
+app.include_router(data_routes)
 
 if __name__ == "__main__":
     from config import settings

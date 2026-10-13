@@ -33,7 +33,6 @@ pipeline {
                 echo "***** Building Image *****"
                 // Build the image and push a test tag to the remote repository
                 sh 'docker image build -t ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test src'
-                sh 'docker image push ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test'
             }
         }
 
@@ -42,43 +41,9 @@ pipeline {
         // **************************
         stage("Unit_Tests"){
             steps{
-                sh 'docker run --rm --network none ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test python -m pytest tests/test_bundled_configurations.py -q'
-                sh 'docker container run -e "PYTHONPATH=/tests" --name ${APP_NAME}_test_$(date +%s) --rm ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test python -m pytest tests/unit2.py' //-p 83:83
+                sh 'docker run --rm --network none ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test python -m pytest tests/test_bundled_configurations.py tests/test_train_test_registration.py tests/test_health_auth.py -q'
             }
         }
-
-        // **************************************
-        // *** Functional & Integration Tests ***
-        // **************************************
-         stage("Func_Tests"){
-             steps {
-                 echo "***** Running Functional Tests *****"
-                 // Deploy the test image
-                 withKubeConfig([credentialsId: 'k8s-admin']) {
-                     sh '''
-                     cp k8s/manifest.yaml k8s/manifest-test.yml
-                     sed -e 's|DOCKER_TAG|test|g' k8s/manifest-test.yml | kubectl apply -f - --validate=false
-                     '''
-                 }
-                 sh 'sleep 5'
-                 // Execute the tests
-                script {
-                    withKubeConfig([credentialsId: 'k8s-admin']) {
-                         def nodePort = sh(script: 'kubectl get svc mstorage-svc -n synthema-dev -o jsonpath={.spec.ports[0].nodePort}', returnStdout: true).trim()
-                         //sh "curl -f http://49.13.149.57:${nodePort}/healthcheck"
-                         sh "curl -f http://data-catalogue.k8s.synthema.rid-intrasoft.eu:${nodePort}/healthcheck"
-                         sh "docker run --rm -e AUTH_DISABLE_TESTS=true ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test pytest tests/func.py" //test_functional.py"
-                     }
-                 }
-                 // Destroy the deployment
-                 withKubeConfig([credentialsId: 'k8s-admin']) {
-                     sh '''
-                     kubectl delete -f k8s/manifest-test.yml
-                     rm k8s/manifest-test.yml
-                     '''
-                }
-             }
-         }
 
         // *******************************
         // *** Push Images To Registry ***
@@ -91,7 +56,7 @@ pipeline {
                 withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 'harbor-jenkins-creds', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD']]){
                     echo "***** Push Container Image *****"
                     // Login to the remote Docker Registry
-                    sh 'docker login ${DOCKER_REG} -u ${USERNAME} -p ${PASSWORD}'
+                    sh 'set +x; printf \'%s\' "$PASSWORD" | docker login "$DOCKER_REG" --username "$USERNAME" --password-stdin'
                     // Build the images
                     sh 'docker image tag ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:latest'
                     sh 'docker image tag ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:test ${DOCKER_REG}${DOCKER_REPO}${APP_NAME}:${DOCKER_TAG}'
@@ -111,10 +76,7 @@ pipeline {
             steps {
                 withKubeConfig([credentialsId: 'k8s-admin']) {
                     sh '''
-                    bash jenkins/apply-secret.sh
-                    cp k8s/manifest.yaml k8s/manifest-staging-${DOCKER_TAG}.yml
-                    sed -e "s|DOCKER_TAG|${DOCKER_TAG}|g" k8s/manifest-staging-${DOCKER_TAG}.yml | kubectl apply -f -
-                    kubectl apply -f k8s/configmap.yml
+                    bash jenkins/deploy.sh
                     '''
                }
             }

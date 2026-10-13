@@ -24,6 +24,13 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 83
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 83
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 5
           env:
           - name: POSTGRES_DB
             valueFrom:
@@ -97,6 +104,11 @@ spec:
               configMapKeyRef:
                 name: postgres-config
                 key: MINIO_ENDPOINT
+          - name: MINIO_CONFIGURATION_BUCKET
+            valueFrom:
+              configMapKeyRef:
+                name: postgres-config
+                key: MINIO_CONFIGURATION_BUCKET
           - name: MINIO_BUCKET
             valueFrom:
               configMapKeyRef:
