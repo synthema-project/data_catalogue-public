@@ -41,7 +41,7 @@ def attach_utility_report(pool, payload):
 
 
 def attach_report(pool, payload):
-    """Record a genuine completed evaluator result; freeze reports once reviewed."""
+    """Store evaluator or MSI fallback reports; only genuine results complete evaluation."""
     from urllib.parse import quote
     from pool_review import reports_complete
     if pool.status not in {'awaiting_reports', 'utility_reports_ready', 'awaiting_reviewers'}:
@@ -54,8 +54,10 @@ def attach_report(pool, payload):
         kind = 'utility'
     if node not in details.get('expected_nodes', []) or kind not in {'utility', 'privacy', 'fidelity'}:
         raise HTTPException(422, 'Invalid participant or report type')
-    if metrics.get('fallback') is not False or (kind == 'privacy' and metrics.get('privacy_evaluated') is not True):
-        raise HTTPException(422, 'Fallback reports cannot satisfy validation')
+    if not isinstance(metrics.get('fallback'), bool):
+        raise HTTPException(422, 'Report must explicitly identify whether it is a fallback')
+    if kind == 'privacy' and metrics.get('privacy_evaluated') is not (not metrics['fallback']):
+        raise HTTPException(422, 'Privacy evaluation status must match the report type')
     source = urlparse(pool.s3_uris.get('synthetic_data', ''))
     report = urlparse(payload.get('report_uri', ''))
     expected_path = source.path.rsplit('/', 1)[0] + '/evaluation_reports/' + quote(node, safe='') + '_' + kind + '.html'
@@ -65,8 +67,7 @@ def attach_report(pool, payload):
     completed = dict(details.get('completed_reports', {}))
     completed[node] = {**completed.get(node, {}), kind: metrics}
     pool.validation_details = {**details, 'completed_reports': completed}
-    if reports_complete(pool):
-        pool.status = 'awaiting_reviewers'
+    pool.status = 'awaiting_reviewers' if reports_complete(pool) else 'awaiting_reports'
 
 
 def start_review(pool):

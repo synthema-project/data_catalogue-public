@@ -242,8 +242,10 @@ class SyntheticDataPool(SQLModel, table=True):
     rejected_at: Optional[datetime] = None
 
     # Timestamps
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=datetime.utcnow,
+                                 sa_column=Column(DateTime(timezone=False), nullable=False))
+    updated_at: datetime = Field(default_factory=datetime.utcnow,
+                                 sa_column=Column(DateTime(timezone=False), nullable=False))
 
 class NodeInfo(SQLModel, table=True):
     """Model for storing node capability/metadata."""

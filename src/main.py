@@ -9,6 +9,7 @@ from utils import save_dataset_info_to_database, update_use_case, get_dataset_in
 from utils import register_new_sdg_task, update_sdg_task_status, get_sdg_task_status, get_sdg_task_uri, get_user_requests_list
 from utils import get_all_use_cases, get_single_use_case, delete_all_use_cases, delete_all_use_cases_and_datasets, remove_single_dataset_from_use_case
 from database import create_db_and_tables, get_session, add_datasets_column_to_usecases, add_new_metadata_columns, migrate_usecase_datasets_to_jsonb, migrate_schema_and_metadata_columns #add_use_case_column, 
+from pool_review import visible_reports, review_summary, decide
 from auth import UserClaims, require_authentication
 import uvicorn
 import logging
@@ -440,7 +441,9 @@ async def register_synthetic_pool(
     from models import SyntheticDataPool
     from uuid import UUID
 
-    require_validation_service(current_user)
+    required_reports = pool_metadata.get("required_reports", ["utility", "privacy", "fidelity"])
+    if required_reports not in (["utility", "privacy"], ["utility", "privacy", "fidelity"]):
+        raise HTTPException(422, "Utility and privacy reports are required; fidelity is optional")
     try:
         supplied_id = pool_metadata.get("pool_id")
         if supplied_id is not None:
@@ -456,7 +459,7 @@ async def register_synthetic_pool(
             validation_reports={},
             validation_details={"expected_nodes": pool_metadata.get("validation_nodes", []),
                                 "privacy_evaluated": False, "utility_reports": {},
-                                "required_reports": ["utility", "privacy", "fidelity"],
+                                "required_reports": required_reports,
                                 "dataset_snapshot": pool_metadata.get("dataset_snapshot"),
                                 "task_id": pool_metadata.get("task_id")},
             status="awaiting_reports"
@@ -596,7 +599,7 @@ async def list_synthetic_pools(
 
 
 def require_validation_service(user):
-    if not user.has_role("Expert Committee"):
+    if not user.has_role("ValidationService"):
         raise HTTPException(403, "Validation service role required")
 
 
@@ -756,16 +759,22 @@ async def upload_synthetic_pool_to_minio(
 
     Object layout matches the FL server's direct uploads so both paths are interchangeable:
       * pool   -> models/{experiment_id}/synthetic_big_pool.csv
-      * report -> models/{experiment_id}/reports/node_{node_id}_{report_type}.html
+      * report -> models/{experiment_id}/evaluation_reports/{node_id}_{report_type}.html
 
     Pass ``report_type`` (e.g. "utility"/"privacy") for an HTML report; omit it for a CSV pool.
     Returns the bucket, object name and an ``s3://`` URI.
     """
+    if report_type:
+        require_validation_service(current_user)
     bucket = _os.getenv("MINIO_BUCKET", "synthema-catalogue")
     data = await file.read()
 
     if report_type:
-        object_name = f"models/{experiment_id}/reports/node_{node_id or 'agg'}_{report_type}.html"
+        from urllib.parse import quote
+        if report_type not in {"utility", "privacy", "fidelity"} or not node_id:
+            raise HTTPException(422, "A participating node and valid report type are required")
+        bucket = _os.getenv("MINIO_REPORT_BUCKET", "synthetic-validation-reports")
+        object_name = f"models/{experiment_id}/evaluation_reports/{quote(node_id, safe='')}_{report_type}.html"
         content_type = "text/html"
     else:
         object_name = f"models/{experiment_id}/synthetic_big_pool.csv"
@@ -775,6 +784,12 @@ async def upload_synthetic_pool_to_minio(
         client = _get_minio_client()
         if not client.bucket_exists(bucket):
             client.make_bucket(bucket)
+        if report_type:
+            from report_storage import require_private_bucket
+            try:
+                require_private_bucket(client, bucket)
+            except Exception as error:
+                raise HTTPException(503, "Private report storage is unavailable or permits anonymous access") from error
         client.put_object(
             bucket_name=bucket,
             object_name=object_name,

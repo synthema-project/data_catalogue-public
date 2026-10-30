@@ -26,6 +26,12 @@ def review_summary(pool, user):
     reviewer = roster.get(user.sub)
     eligible = bool(reviewer and reviewer.get('nodes')) and set(reviewer['nodes']).issubset(expert_nodes(user))
     return {
+        'report_status': {key: {'fallback': metrics.get('fallback', False),
+                                'privacy_evaluated': metrics.get('privacy_evaluated', False)}
+                          for node, reports in details.get('completed_reports', {}).items()
+                          for kind, metrics in reports.items()
+                          for key in [quote(node, safe='') + '_' + kind]
+                          if key in visible_reports(pool, user)},
         'expected_nodes': details.get('expected_nodes', []),
         'required_reports': details.get('required_reports', ['utility', 'privacy', 'fidelity']),
         'required_experts': len(roster),
@@ -42,7 +48,10 @@ def reports_complete(pool):
     required = details.get('required_reports', ['utility', 'privacy', 'fidelity'])
     completed = details.get('completed_reports', {})
     return bool(nodes) and bool(required) and all(
-        all(kind in completed.get(node, {}) for kind in required) for node in nodes
+        all(kind in completed.get(node, {})
+            and completed[node][kind].get('fallback') is not True
+            and (kind != 'privacy' or completed[node][kind].get('privacy_evaluated') is not False)
+            for kind in required) for node in nodes
     )
 
 
