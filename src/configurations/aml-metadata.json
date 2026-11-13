@@ -1,841 +1,879 @@
 {
-  "title": "Acute Myeloid Leukemia (AML) dataset for SYNTHEMA project",
-  "description": "The dataset contains both clinical and genomic variables about patients diagnosed with AML",
-  "version": "1.0.0",
-  "schema_version": "aml_synthema_v1",
-  "use_case": "AML",
-  "theme": [
-    "Health"
-  ],
-  "health_category": [
-    "Electronic Health Records (EHR)",
-    "Human genetic, epigenomic and genomic data",
-    "Data from medical registries and mortality registries"
-  ],
-  "variables": [
-    {
-      "name": "sex",
-      "datatype": "Binary",
-      "description": "Sex",
-      "categories": [
-        "0",
-        "1"
-      ],
-      "mapping": {
-        "0": "Male",
-        "1": "Female"
-      }
-    },
-    {
-      "name": "year_of_birth",
-      "datatype": "Text",
-      "description": "Year of birth text (integer, Min: 1900, Max: 2100),"
-    },
-    {
-      "name": "date_of_diagnosis_date_of_last_follow_up_days_diff",
-      "datatype": "Text",
-      "description": "Difference in days between date of diagnosis and date of last follow-up."
-    },
-    {
-      "name": "date_of_diagnosis_date_of_1_relapse_days_diff",
-      "datatype": "Text",
-      "description": "Difference in days between date of diagnosis and date of first relapse."
-    },
-    {
-      "name": "date_of_diagnosis_allogenic_transplant_date_days_diff",
-      "datatype": "Text",
-      "description": "Difference in days between allogenic transplant date and date of diagnosis."
-    },
-    {
-      "name": "date_of_diagnosis_yr",
-      "datatype": "Text",
-      "description": "Year of diagnosis."
-    },
-    {
-      "name": "redcap_data_access_group",
-      "datatype": "Text",
-      "description": "redcap_data_access_group"
-    },
-    {
-      "name": "who_2016_classification",
-      "datatype": "Categorical",
-      "description": "WHO 2016 classification",
-      "categories": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18",
-        "19",
-        "20",
-        "21",
-        "22",
-        "23",
-        "24",
-        "25"
-      ],
-      "mapping": {
-        "1": "AML with t(8;21) (q22;q22.1);RUNX1-RUNX1T1",
-        "2": "AML with inv(16)(p13.1q22) or t(16;16)(p13.1;q22);CBFB-MYH11",
-        "3": "APL withPML-RARA",
-        "4": "AML with t(9;11) (p21.3;q23.3);MLLT3-KMT2A",
-        "5": "AML with t(6;9)(p23;q34.1);DEK- NUP214",
-        "6": "AML with inv(3)(q21.3q26.2) or t(3;3)(q21.3;q26.2);GATA2,MECOM",
-        "7": "AML (megakaryoblastic) with t(1;22)(p13.3;q13.3);RBM15-MKL1",
-        "8": "AML with BCR-ABL1(provisional entity)",
-        "9": "AML with mutated NPM1",
-        "10": "AML with biallelic mutations of CEBPA",
-        "11": "AML with mutated RUNX1(provisional entity)",
-        "12": "AML with myelodysplasia-related changes",
-        "13": "Therapy-related myeloid neoplasms",
-        "14": "AML,NOS",
-        "15": "AML with minimal differentiation",
-        "16": "AML without maturation",
-        "17": "AML with maturation",
-        "18": "Acute myelomonocytic leukemia",
-        "19": "Acute monoblastic/monocytic leukemia",
-        "20": "Pure erythroid leukemia",
-        "21": "Acute megakaryoblastic leukemia",
-        "22": "Acute basophilic leukemia",
-        "23": "Acute panmyelosis with myelofibrosis",
-        "24": "Myeloid sarcoma",
-        "25": "Myeloid leukemia associated with Down syndrome"
-      }
-    },
-    {
-      "name": "who_2022_classification",
-      "datatype": "Categorical",
-      "description": "WHO 2022 classification",
-      "categories": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18",
-        "19",
-        "20",
-        "21",
-        "22",
-        "23",
-        "24"
-      ],
-      "mapping": {
-        "1": "Acute promyelocytic leukaemia with PML::RARA fusion",
-        "2": "AML with RUNX1::RUNX1T1 fusion",
-        "3": "AML with CBFB::MYH11 fusion",
-        "4": "AML with DEK::NUP214 fusion",
-        "5": "AML with RBM15::MRTFA fusion",
-        "6": "AML with BCR::ABL1 fusion",
-        "7": "AML with KMT2A rearrangement",
-        "8": "AML with MECOM rearrangement",
-        "9": "AML with NUP98 rearrangement",
-        "10": "AML with NPM1 mutation",
-        "11": "AML with CEBPA mutation",
-        "12": "AML, myelodysplasia-related",
-        "13": "AML with other defined genetic alterations",
-        "14": "AML, defined by differentiation",
-        "15": "AML with minimal differentiation",
-        "16": "AML without maturation",
-        "17": "AML with maturation",
-        "18": "Acute basophilic leukaemia",
-        "19": "Acute myelomonocytic leukaemia",
-        "20": "Acute monocytic leukaemia",
-        "21": "Acute erythroid leukaemia",
-        "22": "Acute megakaryoblastic leukaemia",
-        "23": "Myeloid sarcoma",
-        "24": "Not applicable"
-      }
-    },
-    {
-      "name": "wbc",
-      "datatype": "Text",
-      "description": "White blood cell count (WBC) 10^9/L text (number), Required"
-    },
-    {
-      "name": "hemoglobin",
-      "datatype": "Text",
-      "description": "Hemoglobin (Hb) g/dL text (number), Required"
-    },
-    {
-      "name": "platelets",
-      "datatype": "Text",
-      "description": "Platelets (PLT) 10^9/L text (number), Required"
-    },
-    {
-      "name": "bone_marrow_blast",
-      "datatype": "Text",
-      "description": "Bone marrow blasts (BM_Blasts) % text (number, Min: 0, Max: 100),"
-    },
-    {
-      "name": "cytogenetic_information_avaliable",
-      "datatype": "Binary",
-      "description": "Cytogenetic information avaliable?",
-      "categories": [
-        "0",
-        "1"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes"
-      }
-    },
-    {
-      "name": "normal_karyotype",
-      "datatype": "Binary",
-      "description": "Normal karyotype",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "mutational_profile",
-      "datatype": "Binary",
-      "description": "MUTATIONAL PROFILE (MOLECULAR BIOLOGY/NGS) is avaliable?",
-      "categories": [
-        "0",
-        "1"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes"
-      }
-    },
-    {
-      "name": "cepba_biallelic",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 CEPBA mutated, biallelic",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "cepba_bzip",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 CEPBA mutated, bZIP domain",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "npm1",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 NPM1",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "flt3_itd",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 FLT3 mutated, ITD domain",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "flt3_tkd",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 FLT3 mutated, TKD domain",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "tp53_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 TP53 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "number_tp53_mutation",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [tp53_mutated]=1 Number of TP53 mutation",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4"
-      ],
-      "mapping": {
-        "-1": "-1",
-        "0": "0",
-        "1": "1",
-        "2": "2",
-        "3": "3",
-        "4": ">=4"
-      }
-    },
-    {
-      "name": "vaf_of_tp53_mutation_1",
-      "datatype": "Text",
-      "description": "Show the field ONLY i f: [tp53_mutated]=1 and [number_tp53_mutation] <> \"\" VAF of TP53 mutation (%) % text (number, Max: 100), Required"
-    },
-    {
-      "name": "vaf_of_tp53_mutation_2",
-      "datatype": "Text",
-      "description": "Show the field ONLY i f: [tp53_mutated]=1 and [number_tp53_mutation]>1 VAF of TP53 mutation (%) % text (number, Max: 100), Required"
-    },
-    {
-      "name": "asxl1_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 ASXL1 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "bcor_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 BCOR mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "ezh2_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 EZH2 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "idh1_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 IDH1 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "idh2_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 IDH2 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "runx1_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 RUNX1 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "sf3b1_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 SF3B1 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "srsf2_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 SRSF2 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "stag2_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 STAG2 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "u2af1_mutated",
-      "datatype": "Binary",
-      "description": "Show the field ONLY i f: U2AF1 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "zrsr2_mutated",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [mutational_profile]=1 ZRSR2 mutated",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "line_therapy_1",
-      "datatype": "Binary",
-      "description": "1\u00c2\u00b0 line Therapy",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "line1_type_of_drug",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_1]=1 Type of drug",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "citarabine-containing regimen",
-        "1": "citarabine-containing regimen with target therapies (including Ven)",
-        "2": "hypomethylating agents",
-        "3": "hypomethylating agents with target therapies (including Ven)",
-        "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
-        "5": "experimental therapies",
-        "6": "ATRA-containing regimen",
-        "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
-      }
-    },
-    {
-      "name": "best_response",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_1]=1 Best response",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "CR",
-        "1": "CRh",
-        "2": "CRi",
-        "3": "PR",
-        "4": "no response",
-        "5": "not evaluable response"
-      }
-    },
-    {
-      "name": "line_therapy_2",
-      "datatype": "Binary",
-      "description": "Show the field ONLY i f: [line_therapy_1]=1 2\u00c2\u00b0 line Therapy",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "line2_type_of_drug",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_2]=1 Type of drug",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "citarabine-containing regimen",
-        "1": "citarabine-containing regimen with target therapies (including Ven)",
-        "2": "hypomethylating agents",
-        "3": "hypomethylating agents with target therapies (including Ven)",
-        "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
-        "5": "experimental therapies",
-        "6": "ATRA-containing regimen",
-        "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
-      }
-    },
-    {
-      "name": "t_line2_best_response",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_2]=1 Best response",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "CR",
-        "1": "CRh",
-        "2": "CRi",
-        "3": "PR",
-        "4": "no response",
-        "5": "not evaluable response"
-      }
-    },
-    {
-      "name": "line_therapy_3",
-      "datatype": "Binary",
-      "description": "Show the field ONLY i f: [line_therapy_2]=1 3\u00c2\u00b0 line Therapy",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "line3_type_of_drug",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_3]=1 Type of drug",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "citarabine-containing regimen",
-        "1": "citarabine-containing regimen with target therapies (including Ven)",
-        "2": "hypomethylating agents",
-        "3": "hypomethylating agents with target therapies (including Ven)",
-        "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
-        "5": "experimental therapies",
-        "6": "ATRA-containing regimen",
-        "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy,"
-      }
-    },
-    {
-      "name": "t_line3_best_response",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_3]=1 Best response",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "CR",
-        "1": "CRh",
-        "2": "CRi",
-        "3": "PR",
-        "4": "no response",
-        "5": "not evaluable response"
-      }
-    },
-    {
-      "name": "line_therapy_4",
-      "datatype": "Binary",
-      "description": "Show the field ONLY i f: [line_therapy_3]=1 4\u00c2\u00b0 line Therapy",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "line4_type_of_drug",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_4]=1 Type of drug",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "citarabine-containing regimen",
-        "1": "citarabine-containing regimen with target therapies (including Ven)",
-        "2": "hypomethylating agents",
-        "3": "hypomethylating agents with target therapies (including Ven)",
-        "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
-        "5": "experimental therapies",
-        "6": "ATRA-containing regimen",
-        "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
-      }
-    },
-    {
-      "name": "t_line4_best_response",
-      "datatype": "Categorical",
-      "description": "Show the field ONLY i f: [line_therapy_4]=1 Best response",
-      "categories": [
-        "-1",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "mapping": {
-        "-1": "Unkown",
-        "0": "CR",
-        "1": "CRh",
-        "2": "CRi",
-        "3": "PR",
-        "4": "no response",
-        "5": "not evaluable response"
-      }
-    },
-    {
-      "name": "maintenance_therapy",
-      "datatype": "Binary",
-      "description": "Maintenance therapy",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "allogenic_hsc_transplant",
-      "datatype": "Binary",
-      "description": "Allogenic HSC transplant",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "relapse_1",
-      "datatype": "Binary",
-      "description": "1\u00c2\u00b0 relapse",
-      "categories": [
-        "0",
-        "1",
-        "2"
-      ],
-      "mapping": {
-        "0": "No",
-        "1": "Yes",
-        "2": "Not available"
-      }
-    },
-    {
-      "name": "outcome_at_last_follow_up",
-      "datatype": "Binary",
-      "description": "Outcome at last Follow-up",
-      "categories": [
-        "0",
-        "1"
-      ],
-      "mapping": {
-        "0": "Alive",
-        "1": "Dead"
-      }
-    }
-  ]
+    "title": "Acute Myeloid Leukemia (AML) dataset for SYNTHEMA project",
+    "description": "The dataset contains both clinical and genomic variables about patients diagnosed with AML",
+    "version": "1.0.0",
+    "schema_version": "aml_synthema_v1",
+    "use_case": "AML",
+    "theme": [
+        "Health"
+    ],
+    "health_category": [
+        "Electronic Health Records (EHR)",
+        "Human genetic, epigenomic and genomic data",
+        "Data from medical registries and mortality registries"
+    ],
+    "variables": [
+        {
+            "name": "sex",
+            "datatype": "Binary",
+            "description": "Patient sex.",
+            "categories": [
+                "0",
+                "1"
+            ],
+            "mapping": {
+                "0": "Male",
+                "1": "Female"
+            }
+        },
+        {
+            "name": "age_group",
+            "datatype": "Categorical",
+            "description": "Age group at diagnosis.",
+            "categories": [
+                "0",
+                "1",
+                "2",
+                "3"
+            ],
+            "mapping": {
+                "0": "<65",
+                "1": "65-70",
+                "2": "70-75",
+                "3": ">75"
+            }
+        },
+        {
+            "name": "date_of_diagnosis_date_of_last_follow_up_days_diff",
+            "datatype": "Integer",
+            "description": "Days from diagnosis to last follow-up (-1 = not available)."
+        },
+        {
+            "name": "date_of_diagnosis_date_of_1_relapse_days_diff",
+            "datatype": "Integer",
+            "description": "Days from diagnosis to first relapse (-1 = not available or no relapse)."
+        },
+        {
+            "name": "date_of_diagnosis_allogenic_transplant_date_days_diff",
+            "datatype": "Integer",
+            "description": "Days from diagnosis to allogeneic HSC transplant (-1 = not available or no transplant)."
+        },
+        {
+            "name": "date_of_diagnosis_yr",
+            "datatype": "Integer",
+            "description": "Age at diagnosis (years)."
+        },
+        {
+            "name": "treatment_group",
+            "datatype": "Categorical",
+            "description": "First-line treatment group.",
+            "categories": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "mapping": {
+                "0": "HMA",
+                "1": "Intensive chemo",
+                "2": "ATRA",
+                "3": "AZA/VEN",
+                "4": "Other",
+                "5": "Not available"
+            }
+        },
+        {
+            "name": "redcap_data_access_group",
+            "datatype": "Integer",
+            "description": "REDCap data access group (contributing centre)."
+        },
+        {
+            "name": "year_of_birth",
+            "datatype": "Integer",
+            "description": "Year of birth."
+        },
+        {
+            "name": "who_2016_classification",
+            "datatype": "Categorical",
+            "description": "AML subtype according to the WHO 2016 classification.",
+            "categories": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25"
+            ],
+            "mapping": {
+                "1": "AML with t(8;21) (q22;q22.1);RUNX1-RUNX1T1",
+                "2": "AML with inv(16)(p13.1q22) or t(16;16)(p13.1;q22);CBFB-MYH11",
+                "3": "APL with PML-RARA",
+                "4": "AML with t(9;11) (p21.3;q23.3);MLLT3-KMT2A",
+                "5": "AML with t(6;9)(p23;q34.1);DEK-NUP214",
+                "6": "AML with inv(3)(q21.3q26.2) or t(3;3)(q21.3;q26.2);GATA2,MECOM",
+                "7": "AML (megakaryoblastic) with t(1;22)(p13.3;q13.3);RBM15-MKL1",
+                "8": "AML with BCR-ABL1(provisional entity)",
+                "9": "AML with mutated NPM1",
+                "10": "AML with biallelic mutations of CEBPA",
+                "11": "AML with mutated RUNX1(provisional entity)",
+                "12": "AML with myelodysplasia-related changes",
+                "13": "Therapy-related myeloid neoplasms",
+                "14": "AML,NOS",
+                "15": "AML with minimal differentiation",
+                "16": "AML without maturation",
+                "17": "AML with maturation",
+                "18": "Acute myelomonocytic leukemia",
+                "19": "Acute monoblastic/monocytic leukemia",
+                "20": "Pure erythroid leukemia",
+                "21": "Acute megakaryoblastic leukemia",
+                "22": "Acute basophilic leukemia",
+                "23": "Acute panmyelosis with myelofibrosis",
+                "24": "Myeloid sarcoma",
+                "25": "Myeloid leukemia associated with Down syndrome"
+            }
+        },
+        {
+            "name": "who_2022_classification",
+            "datatype": "Categorical",
+            "description": "AML subtype according to the WHO 2022 classification.",
+            "categories": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24"
+            ],
+            "mapping": {
+                "1": "Acute promyelocytic leukaemia with PML::RARA fusion",
+                "2": "AML with RUNX1::RUNX1T1 fusion",
+                "3": "AML with CBFB::MYH11 fusion",
+                "4": "AML with DEK::NUP214 fusion",
+                "5": "AML with RBM15::MRTFA fusion",
+                "6": "AML with BCR::ABL1 fusion",
+                "7": "AML with KMT2A rearrangement",
+                "8": "AML with MECOM rearrangement",
+                "9": "AML with NUP98 rearrangement",
+                "10": "AML with NPM1 mutation",
+                "11": "AML with CEBPA mutation",
+                "12": "AML, myelodysplasia-related",
+                "13": "AML with other defined genetic alterations",
+                "14": "AML, defined by differentiation",
+                "15": "AML with minimal differentiation",
+                "16": "AML without maturation",
+                "17": "AML with maturation",
+                "18": "Acute basophilic leukaemia",
+                "19": "Acute myelomonocytic leukaemia",
+                "20": "Acute monocytic leukaemia",
+                "21": "Acute erythroid leukaemia",
+                "22": "Acute megakaryoblastic leukaemia",
+                "23": "Myeloid sarcoma",
+                "24": "Not applicable"
+            }
+        },
+        {
+            "name": "wbc",
+            "datatype": "Decimal",
+            "description": "White blood cell count (WBC) at diagnosis (10^9/L)."
+        },
+        {
+            "name": "hemoglobin",
+            "datatype": "Decimal",
+            "description": "Hemoglobin (Hb) at diagnosis (g/dL)."
+        },
+        {
+            "name": "platelets",
+            "datatype": "Decimal",
+            "description": "Platelet count (PLT) at diagnosis (10^9/L)."
+        },
+        {
+            "name": "bone_marrow_blast",
+            "datatype": "Decimal",
+            "description": "Bone marrow blasts at diagnosis (%)."
+        },
+        {
+            "name": "cytogenetic_information_avaliable",
+            "datatype": "Binary",
+            "description": "Cytogenetic information available.",
+            "categories": [
+                "0",
+                "1"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes"
+            }
+        },
+        {
+            "name": "normal_karyotype",
+            "datatype": "Categorical",
+            "description": "Normal karyotype.",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "mutational_profile",
+            "datatype": "Binary",
+            "description": "Mutational profile (molecular biology/NGS) available.",
+            "categories": [
+                "0",
+                "1"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes"
+            }
+        },
+        {
+            "name": "cepba_biallelic",
+            "datatype": "Categorical",
+            "description": "CEBPA biallelic mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "cepba_bzip",
+            "datatype": "Categorical",
+            "description": "CEBPA bZIP domain mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "npm1",
+            "datatype": "Categorical",
+            "description": "NPM1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "flt3_itd",
+            "datatype": "Categorical",
+            "description": "FLT3 internal tandem duplication (ITD) (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "flt3_tkd",
+            "datatype": "Categorical",
+            "description": "FLT3 tyrosine kinase domain (TKD) mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "tp53_mutated",
+            "datatype": "Categorical",
+            "description": "TP53 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "number_tp53_mutation",
+            "datatype": "Categorical",
+            "description": "Number of TP53 mutations (assessed only if TP53 is mutated).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "mapping": {
+                "-1": "Not available",
+                "0": "0",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": ">=4"
+            }
+        },
+        {
+            "name": "vaf_of_tp53_mutation_1",
+            "datatype": "Decimal",
+            "description": "Variant allele frequency (VAF) of the first TP53 mutation (%, 0-100)."
+        },
+        {
+            "name": "vaf_of_tp53_mutation_2",
+            "datatype": "Decimal",
+            "description": "Variant allele frequency (VAF) of the second TP53 mutation (%, 0-100)."
+        },
+        {
+            "name": "asxl1_mutated",
+            "datatype": "Categorical",
+            "description": "ASXL1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "bcor_mutated",
+            "datatype": "Categorical",
+            "description": "BCOR mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "ezh2_mutated",
+            "datatype": "Categorical",
+            "description": "EZH2 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "idh1_mutated",
+            "datatype": "Categorical",
+            "description": "IDH1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "idh2_mutated",
+            "datatype": "Categorical",
+            "description": "IDH2 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "runx1_mutated",
+            "datatype": "Categorical",
+            "description": "RUNX1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "sf3b1_mutated",
+            "datatype": "Categorical",
+            "description": "SF3B1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "srsf2_mutated",
+            "datatype": "Categorical",
+            "description": "SRSF2 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "stag2_mutated",
+            "datatype": "Categorical",
+            "description": "STAG2 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "u2af1_mutated",
+            "datatype": "Categorical",
+            "description": "U2AF1 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "zrsr2_mutated",
+            "datatype": "Categorical",
+            "description": "ZRSR2 mutation (assessed only if a mutational profile is available).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "line_therapy_1",
+            "datatype": "Categorical",
+            "description": "First-line therapy received.",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "line1_type_of_drug",
+            "datatype": "Categorical",
+            "description": "Type of first-line therapy (only if a first-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "citarabine-containing regimen",
+                "1": "citarabine-containing regimen with target therapies (including Ven)",
+                "2": "hypomethylating agents",
+                "3": "hypomethylating agents with target therapies (including Ven)",
+                "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
+                "5": "experimental therapies",
+                "6": "ATRA-containing regimen",
+                "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
+            }
+        },
+        {
+            "name": "best_response",
+            "datatype": "Categorical",
+            "description": "Best response to first-line therapy (only if a first-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "CR",
+                "1": "CRh",
+                "2": "CRi",
+                "3": "PR",
+                "4": "no response",
+                "5": "not evaluable response"
+            }
+        },
+        {
+            "name": "line_therapy_2",
+            "datatype": "Categorical",
+            "description": "Second-line therapy received (only if a first-line therapy was received).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "line2_type_of_drug",
+            "datatype": "Categorical",
+            "description": "Type of second-line therapy (only if a second-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "citarabine-containing regimen",
+                "1": "citarabine-containing regimen with target therapies (including Ven)",
+                "2": "hypomethylating agents",
+                "3": "hypomethylating agents with target therapies (including Ven)",
+                "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
+                "5": "experimental therapies",
+                "6": "ATRA-containing regimen",
+                "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
+            }
+        },
+        {
+            "name": "t_line2_best_response",
+            "datatype": "Categorical",
+            "description": "Best response to second-line therapy (only if a second-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "CR",
+                "1": "CRh",
+                "2": "CRi",
+                "3": "PR",
+                "4": "no response",
+                "5": "not evaluable response"
+            }
+        },
+        {
+            "name": "line_therapy_3",
+            "datatype": "Categorical",
+            "description": "Third-line therapy received (only if a second-line therapy was received).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "line3_type_of_drug",
+            "datatype": "Categorical",
+            "description": "Type of third-line therapy (only if a third-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "citarabine-containing regimen",
+                "1": "citarabine-containing regimen with target therapies (including Ven)",
+                "2": "hypomethylating agents",
+                "3": "hypomethylating agents with target therapies (including Ven)",
+                "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
+                "5": "experimental therapies",
+                "6": "ATRA-containing regimen",
+                "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
+            }
+        },
+        {
+            "name": "t_line3_best_response",
+            "datatype": "Categorical",
+            "description": "Best response to third-line therapy (only if a third-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "CR",
+                "1": "CRh",
+                "2": "CRi",
+                "3": "PR",
+                "4": "no response",
+                "5": "not evaluable response"
+            }
+        },
+        {
+            "name": "line_therapy_4",
+            "datatype": "Categorical",
+            "description": "Fourth-line therapy received (only if a third-line therapy was received).",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "line4_type_of_drug",
+            "datatype": "Categorical",
+            "description": "Type of fourth-line therapy (only if a fourth-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "citarabine-containing regimen",
+                "1": "citarabine-containing regimen with target therapies (including Ven)",
+                "2": "hypomethylating agents",
+                "3": "hypomethylating agents with target therapies (including Ven)",
+                "4": "target therapy (FLT3 inhibitors, IDH inhibitors...)",
+                "5": "experimental therapies",
+                "6": "ATRA-containing regimen",
+                "7": "other (Hydroxiurea, 6-MP , low dose ARA-C , antraciclin monotherapy, transfusion support only)"
+            }
+        },
+        {
+            "name": "t_line4_best_response",
+            "datatype": "Categorical",
+            "description": "Best response to fourth-line therapy (only if a fourth-line therapy was received).",
+            "categories": [
+                "-1",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "mapping": {
+                "-1": "unknown",
+                "0": "CR",
+                "1": "CRh",
+                "2": "CRi",
+                "3": "PR",
+                "4": "no response",
+                "5": "not evaluable response"
+            }
+        },
+        {
+            "name": "maintenance_therapy",
+            "datatype": "Categorical",
+            "description": "Maintenance therapy received.",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "allogenic_hsc_transplant",
+            "datatype": "Categorical",
+            "description": "Allogeneic haematopoietic stem cell (HSC) transplant.",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "relapse_1",
+            "datatype": "Categorical",
+            "description": "First relapse.",
+            "categories": [
+                "0",
+                "1",
+                "2"
+            ],
+            "mapping": {
+                "0": "No",
+                "1": "Yes",
+                "2": "Not available"
+            }
+        },
+        {
+            "name": "outcome_at_last_follow_up",
+            "datatype": "Binary",
+            "description": "Vital status at last follow-up.",
+            "categories": [
+                "0",
+                "1"
+            ],
+            "mapping": {
+                "0": "Alive",
+                "1": "Dead"
+            }
+        }
+    ]
 }

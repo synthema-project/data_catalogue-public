@@ -26,3 +26,15 @@ def test_draft_and_wrong_disease_are_rejected():
     with pytest.raises(HTTPException): validate_documents('SCD',m,e)
     e['draft']=True
     with pytest.raises(HTTPException): validate_documents('AML',m,e)
+
+
+def test_survival_covariates_must_exist_in_metadata():
+    m, e = docs()
+    e['utility_evaluation']['survival_endpoints'] = [{
+        'name': 'Survival', 'time_column': 'age', 'event_column': 'outcome',
+        'stratification': 'age', 'description': 'Test endpoint', 'covariates': ['age'],
+    }]
+    validate_documents('AML', m, e)
+    e['utility_evaluation']['survival_endpoints'][0]['covariates'] = ['unknown']
+    with pytest.raises(HTTPException, match='unknown'):
+        validate_documents('AML', m, e)

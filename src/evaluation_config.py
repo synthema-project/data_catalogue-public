@@ -32,6 +32,7 @@ def validate_documents(use_case, metadata, evaluation):
     referenced = set().union(*map(set, lists))
     for endpoint in utility.get('survival_endpoints') or []:
         referenced.update(endpoint[k] for k in ('time_column', 'event_column', 'stratification') if endpoint.get(k))
+        referenced.update(endpoint.get('covariates') or [])
     missing = referenced - set(names)
     if missing:
         raise HTTPException(422, 'Evaluation references unknown columns: ' + ', '.join(sorted(missing)))
