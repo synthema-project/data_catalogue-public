@@ -865,7 +865,36 @@ async def publish_evaluation_configuration(use_case: str, payload: Dict,
     if not current_user.has_role("Admin"):
         raise HTTPException(403, "Administrator role required to publish evaluation settings")
     from configuration_store import store_configuration
-    return store_configuration(use_case, payload, session, _get_minio_client)
+    from sqlalchemy.exc import DBAPIError, OperationalError, SQLAlchemyError
+    from minio.error import MinioException
+    from urllib3.exceptions import HTTPError as StorageHTTPError
+    try:
+        return store_configuration(use_case, payload, session, _get_minio_client)
+    except HTTPException as error:
+        logger.warning('Configuration publication rejected: use_case=%s status=%s',
+                       use_case, error.status_code)
+        raise
+    except SQLAlchemyError as error:
+        disconnected = isinstance(error, DBAPIError) and error.connection_invalidated
+        unavailable = disconnected or isinstance(error, OperationalError)
+        # Do not log SQL parameters, document contents or connection URLs.
+        logger.error('Configuration publication database failure: use_case=%s '
+                     'error_type=%s connection_invalidated=%s sqlstate=%s',
+                     use_case, type(error).__name__, disconnected,
+                     getattr(getattr(error, 'orig', None), 'pgcode', None))
+        raise HTTPException(
+            503 if unavailable else 500,
+            'Database temporarily unavailable while publishing configuration'
+            if unavailable else 'Database error while publishing configuration',
+        ) from error
+    except (MinioException, StorageHTTPError) as error:
+        logger.error('Configuration publication storage failure: use_case=%s error_type=%s',
+                     use_case, type(error).__name__)
+        raise HTTPException(503, 'Configuration storage temporarily unavailable') from error
+    except Exception as error:
+        logger.error('Configuration publication unexpected failure: use_case=%s error_type=%s',
+                     use_case, type(error).__name__)
+        raise HTTPException(500, 'Unexpected error while publishing configuration') from error
 
 
 @data_routes.get("/evaluation-configurations/{use_case}", tags=["evaluation-configurations"])

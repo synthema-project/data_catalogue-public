@@ -11,7 +11,10 @@ postgres_arg = f"{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}@{settings
 postgres_url = f"postgresql+psycopg2://{postgres_arg}"
 
 connect_args = {}
-engine = create_engine(postgres_url, echo=True, connect_args=connect_args)
+# Replace pooled connections closed by PostgreSQL or an idle network timeout.
+engine = create_engine(
+    postgres_url, echo=True, connect_args=connect_args, pool_pre_ping=True
+)
 
 def create_db_and_tables():
     #SQLModel.metadata.drop_all(engine)
