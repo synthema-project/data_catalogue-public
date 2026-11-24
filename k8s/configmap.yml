@@ -2,6 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: postgres-config
+# synthema-dev setup
 data:
   POSTGRES_HOST: mstorage-svc
   POSTGRES_PORT: '5432'
@@ -9,7 +10,7 @@ data:
   MINIO_PUBLIC_URL: obstorageapi.k8s.synthema.rid-intrasoft.eu
   # MinIO access used to stream validation reports back to the dashboard.
   MINIO_ENDPOINT: obstorageapi.k8s.synthema.rid-intrasoft.eu
-  MINIO_BUCKET: data-catalogue
+  MINIO_BUCKET: data-catalog
   MINIO_CONFIGURATION_BUCKET: evaluation-configurations
   MINIO_SECURE: 'false'
   # Auth / Keycloak
