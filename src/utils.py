@@ -33,162 +33,7 @@ def save_dataset_info_to_database(
         logger.error(f"Error saving dataset info to database: {str(e)}")
         session.rollback()  # Rollback in case of error
         raise HTTPException(status_code=500, detail="Internal Server Error")
-'''
-def update_use_case(
-    session: Session,
-    use_case: str,
-    node: str,
-    path: str
-):
-    """Register that a given node contains data for a use-case."""
 
-    try:
-        uc = session.get(UseCase, use_case)
-        entry = {"node": node, "path": path}
-        if uc is None:
-            uc = UseCase(use_case=use_case, datasets=[entry])
-            session.add(uc)
-        else:
-            if node not in uc.nodes:
-                uc.nodes.append(entry)
-
-        session.commit()
-        logger.info(f"Use-case {use_case} updated with node {node}")
-
-    except Exception as e:
-        session.rollback()
-        logger.error(f"Error updating use-case: {str(e)}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-
-def update_use_case(session: Session, use_case: str, node: str, path: str):
-    """
-    Add dataset (node + path) to a use-case.
-    """
-    try:
-        uc = session.get(UseCase, use_case)
-        print(node)
-        print(path)
-        dataset_entry = {"node": node, "path": path}
-        print(dataset_entry)
-        if uc is None:
-            # Create new use-case record
-            uc = UseCase(
-                use_case=use_case,
-                datasets=[dataset_entry]
-            )
-            print(uc)
-            session.add(uc)
-
-        else:
-            # Avoid duplicates
-            if dataset_entry not in uc.datasets:
-                print(uc)
-                uc.datasets.append(dataset_entry)
-
-        session.commit()
-        #session.refresh(uc)
-        logger.info(f"Use-case {use_case} updated with node {node}")
-
-    except Exception as e:
-        session.rollback()
-        raise HTTPException(status_code=500, detail=f"Error updating use-case: {e}")
-'''
-'''
-def update_use_case(session, use_case, node, path):
-    record = session.query(UseCase).filter_by(use_case=use_case).first()
-
-    new_entry = {"node": node, "path": path}
-
-    if record:
-        # append only if not duplicated
-        if new_entry not in record.datasets:
-            record.datasets = record.datasets + [new_entry]
-            #record.datasets.append(new_entry)
-            session.add(record)
-            #session.commit()
-    else:
-        record = UseCase(
-            use_case=use_case,
-            datasets=[new_entry]
-        )
-        session.add(record)
-        #session.commit()
-
-    session.commit()
-'''
-def update_use_case(session, use_case, node, path):
-    record = session.query(UseCase).filter_by(use_case=use_case).first()
-    dataset_name = path.lstrip("/")
-
-    if record:
-        new_datasets = list(record.datasets)  # <- copy!
-        if dataset_name not in new_datasets:
-            new_datasets.append(dataset_name)
-
-        new_nodes = list(record.nodes)
-        if node not in new_nodes:
-            new_nodes.append(node)
-
-        # The critical part:
-        record.datasets = new_datasets
-        record.nodes = new_nodes
-
-    else:
-        record = UseCase(
-            use_case=use_case,
-            datasets=[dataset_name],
-            nodes=[node]
-        )
-        session.add(record)
-
-    session.commit()
-
-def update_use_case(session, use_case, node, path):
-    record = session.query(UseCase).filter_by(use_case=use_case).first()
-
-    dataset_name = path.lstrip("/")
-
-    if record:
-        new_datasets = list(record.datasets)
-        if dataset_name not in new_datasets:
-            new_datasets.append(dataset_name)
-
-        record.datasets = new_datasets
-
-    else:
-        record = UseCase(
-            use_case=use_case,
-            datasets=[dataset_name]
-        )
-        session.add(record)
-
-    session.commit()
-
-
-def update_use_case(session, use_case: str, node: str, path: str):
-    record = session.get(UseCase, use_case)
-
-    # Construct URL from MINIO endpoint
-    minio_url = f"{settings.MINIO_PUBLIC_URL}/{path}"
-
-    if record:
-        data = dict(record.datasets)  # force deepcopy
-        node_list = data.get(node, [])
-
-        if minio_url not in node_list:
-            node_list.append(minio_url)
-
-        data[node] = node_list
-        record.datasets = data
-
-    else:
-        record = UseCase(
-            use_case=use_case,
-            datasets={node: [minio_url]}
-        )
-        session.add(record)
-
-    session.commit()
 
 def update_use_case(session, use_case: str, node: str, path: str):
     record = session.get(UseCase, use_case)
@@ -481,7 +326,9 @@ async def update_sdg_task_status(
 
         if task:
             task.status = status
-            task.queried_data_uri = synthetic_data_uri
+            # Workers also send status-only updates after saving the result.
+            if synthetic_data_uri is not None:
+                task.queried_data_uri = synthetic_data_uri
             session.commit()
         else:
             HTTPException(status_code=404, detail=f"Task ID not found.")
@@ -564,7 +411,8 @@ async def get_user_requests_list(username: str, session: Session) -> List[dict]:
             SDGRT.n_sample,
             SDGRT.disease,
             SDGRT.filters,
-            SDGRT.status
+            SDGRT.status,
+            SDGRT.queried_data_uri
         )
         query = query.where(SDGRT.username == username)
         query = query.order_by(SDGRT.created_at.desc()).limit(100).offset(0)
@@ -580,6 +428,7 @@ async def get_user_requests_list(username: str, session: Session) -> List[dict]:
                 "disease": row[4],
                 "filters": normalize_filters(filters_str=row[5]),
                 "status": row[6].value if isinstance(row[6], Enum) else row[6],
+                "queried_data_uri": row[7],
             }
             for row in rows
         ]

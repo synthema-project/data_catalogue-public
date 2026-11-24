@@ -191,7 +191,11 @@ class SyntheticDatasetGenerationRequestStatusTable(
     __tablename__ = "request_center"
     task_id: Optional[uuid_pkg.UUID] = Field(default_factory=uuid_pkg.uuid4,
                                              primary_key=True)
-    created_at: Optional[datetime] = Field(default_factory=datetime.utcnow)
+    # Preserve the existing naive UTC column with SQLModel's datetime binder.
+    created_at: Optional[datetime] = Field(
+        default_factory=datetime.utcnow,
+        sa_column=Column(DateTime(timezone=False)),
+    )
     status: Optional[TaskStatus] = Field(default=TaskStatus.pending)
     queried_data_uri: Optional[str] = Field(default=None)
 
