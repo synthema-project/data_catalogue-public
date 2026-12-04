@@ -1,4 +1,4 @@
-"""Node-scoped reports and unanimous decisions over an immutable expert roster."""
+"""Node-scoped reports and one required approval per participating node."""
 from datetime import datetime, timezone
 from urllib.parse import quote
 from fastapi import HTTPException
@@ -19,10 +19,24 @@ def visible_reports(pool, user):
     return {k: v for k, v in (pool.validation_reports or {}).items() if k in keys}
 
 
+def approved_nodes(details):
+    roster = details.get('reviewers', {})
+    approvals = {
+        node
+        for uid, vote in details.get('decisions', {}).items()
+        if vote.get('decision') == 'approved'
+        for node in roster.get(uid, {}).get('nodes', [])
+    }
+    return approvals.intersection(details.get('expected_nodes', []))
+
+
 def review_summary(pool, user):
     details = pool.validation_details or {}
     roster = details.get('reviewers', {})
     votes = details.get('decisions', {})
+    expected = set(details.get('expected_nodes', []))
+    approved = approved_nodes(details)
+    my_decision = votes.get(user.sub, {}).get('decision')
     reviewer = roster.get(user.sub)
     eligible = bool(reviewer and reviewer.get('nodes')) and set(reviewer['nodes']).issubset(expert_nodes(user))
     return {
@@ -34,11 +48,16 @@ def review_summary(pool, user):
                           if key in visible_reports(pool, user)},
         'expected_nodes': details.get('expected_nodes', []),
         'required_reports': details.get('required_reports', ['utility', 'privacy', 'fidelity']),
-        'required_experts': len(roster),
-        'approved_experts': sum(v.get('decision') == 'approved' for v in votes.values()),
-        'my_decision': votes.get(user.sub, {}).get('decision'),
-        'can_review': eligible and ((pool.status == 'pending_approval' and user.sub not in votes)
-                      or (pool.status == 'approval_pending_storage' and votes.get(user.sub, {}).get('decision') == 'approved')),
+        # Retain the API field names for existing clients.
+        'required_experts': len(expected),
+        'approved_experts': len(approved),
+        'my_decision': my_decision,
+        'can_review': eligible and (
+            (pool.status == 'pending_approval' and (
+                user.sub not in votes or (my_decision == 'approved' and expected == approved)
+            ))
+            or (pool.status == 'approval_pending_storage' and my_decision == 'approved')
+        ),
     }
 
 
@@ -64,9 +83,11 @@ def decide(pool, user, decision, reason=''):
         raise HTTPException(403, 'Not a required expert for this pool')
     votes = dict(details.get('decisions', {}))
     if user.sub in votes:
-        if votes[user.sub]['decision'] == decision:
-            return  # Retries do not add votes or change decisions.
-        raise HTTPException(409, 'Your decision has already been recorded')
+        if votes[user.sub]['decision'] != decision:
+            raise HTTPException(409, 'Your decision has already been recorded')
+        if decision == 'approved' and pool.status == 'pending_approval' and reports_complete(pool):
+            complete_approval(pool, user, datetime.now(timezone.utc))
+        return
     if pool.status != 'pending_approval' or not reports_complete(pool):
         raise HTTPException(409, 'All required reports must be ready before review')
     now = datetime.now(timezone.utc)
@@ -78,8 +99,15 @@ def decide(pool, user, decision, reason=''):
         pool.rejected_by = user.username
         pool.rejected_at = now
         pool.rejection_reason = reason
-    elif all(votes.get(uid, {}).get('decision') == 'approved' for uid in details['reviewers']):
+    else:
+        complete_approval(pool, user, now)
+    pool.updated_at = now
+
+
+def complete_approval(pool, user, now):
+    details = pool.validation_details
+    if set(details['expected_nodes']) == approved_nodes(details):
         pool.status = 'approved'
         pool.approved_by = user.username
         pool.approved_at = now
-    pool.updated_at = now
+        pool.updated_at = now
