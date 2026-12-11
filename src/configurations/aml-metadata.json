@@ -85,11 +85,6 @@
             }
         },
         {
-            "name": "redcap_data_access_group",
-            "datatype": "Integer",
-            "description": "REDCap data access group (contributing centre)."
-        },
-        {
             "name": "year_of_birth",
             "datatype": "Integer",
             "description": "Year of birth."
